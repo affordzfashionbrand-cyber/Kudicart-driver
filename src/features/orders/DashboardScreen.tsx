@@ -13,6 +13,7 @@ import { useNotificationStore } from '../../store/useNotificationStore';
 import { useLocationStore } from '../../store/useLocationStore';
 import { KudiIcon } from '../../components/KudiIcon';
 import { SurgeBanner, SurgeDetailsSheet } from '../../components/SurgeBanner';
+import { DriverCampaignBanner } from '../../components/DriverCampaignBanner';
 import { dashboardStyles as styles } from './dashboard/dashboard.styles';
 import { DashboardEarningsCard } from './dashboard/DashboardEarningsCard';
 import { DashboardOperationalStatus, OfflineNotice } from './dashboard/DashboardOperationalStatus';
@@ -346,6 +347,9 @@ export const DashboardScreen = ({ navigation }: any) => {
 
           {/* Surge Incentives Banner */}
           <SurgeBanner onPressDetails={() => setShowSurgeDetails(true)} />
+
+          {/* Admin-Configured Driver Campaign Banners */}
+          <DriverCampaignBanner navigation={navigation} />
 
           {/* Module 2: Operational Status Card / Active Delivery Card */}
           <DashboardOperationalStatus
