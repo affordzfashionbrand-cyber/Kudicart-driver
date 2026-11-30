@@ -77,8 +77,8 @@
 - **Responsive UI Audit:** Completed. Identified and fixed layout issues in `PhoneLoginScreen`, `OtpVerificationScreen`, `KycSubmissionScreen`, `DashboardScreen`, and `ProfileScreen` (fixed widths, missing ScrollViews, text truncation logic). Documented in `responsive_ui_audit.md`. Automated integration suites (e.g. Jest) are deferred.
 
 ## Phase 11 — Build and Release
-**Status:** [ ] Not started 
-**Evidence:** Requires full backend integration, environment secrets, and automated build pipelines.
+**Status:** [~] In progress
+**Evidence:** Play Store code/metadata remediation complete (`targetSdkVersion 36`, `shrinkResources true`, `LocationForegroundService` `FOREGROUND_SERVICE_TYPE_LOCATION`, prominent `ACCESS_BACKGROUND_LOCATION` disclosure, `DELETE /api/v1/driver/profile/me` wiring, `.app-review-readiness.json`, `fastlane/metadata/android/en-US/`). Verified `npx tsc --noEmit` exit 0, `npm test` 10/10 suites (82/82 passed), `metadata-audit.py --platform google` exit 0 (`critical=0, high=1, medium=1`), `app-store-compliance-guard.sh` (`v2.5.5`) exit 1 (`critical=3`: `GOOGLE-PERM-BACKGROUND-LOCATION`, physical-goods `GOOGLE-PLAY-BILLING` exempt per `D-020`, `MANUAL-READINESS-UNREAD`). Native Android release AAB/APK pending JDK 17 / Gradle 8.5+, production keystore, `google-services.json`, and Play Console declarations.
 
 ---
 
@@ -1221,5 +1221,14 @@ No scope changes recorded. (Automatic dispatch, delivery zones, and earnings UI 
   - `npm test` (`jest`): **exit 0** (**6/6 suites, 41/41 tests passed**, including new [`wave2DriverReadiness.test.ts`](src/__tests__/wave2DriverReadiness.test.ts); Jest emitted a child-worker force-exit notice after all assertions passed)
   - `npm run build` (`vite build`): **exit 0** (2156 modules transformed)
   - Pending: Native Android Gradle release APK/AAB build (requires production `google-services.json` and release keystore per `D-035`).
+
+**2026-11-30 Play Store Compliance Remediation & Verification (Phases 3 & 4):**
+- **Remediation Summary:** Upgraded `compileSdkVersion`/`targetSdkVersion` to `36` (`android/build.gradle`), enabled `shrinkResources true` alongside `enableProguardInReleaseBuilds = true` (`android/app/build.gradle`), added `ServiceCompat.startForeground` with `FOREGROUND_SERVICE_TYPE_LOCATION` (`LocationForegroundService.java`), standardized `Affordz Driver` branding (`DCR-012`), replaced `BackHandler.exitApp()` with graceful degradation + added prominent `ACCESS_BACKGROUND_LOCATION` disclosure (`DevicePermissionModal.tsx`), wired `DELETE /api/v1/driver/profile/me` (`profileApi.ts`, `useAuthStore.ts`, `LegalAndAppSubviews.tsx`), added hosted privacy/deletion links (`LegalAndAppSubviews.tsx`, `PhoneLoginScreen.tsx`), replaced `"will be available soon"` (`LegalAndAppSubviews.tsx`), and created `.app-review-readiness.json` + `fastlane/metadata/android/en-US/`.
+- **Phase 4 Verification (post-final-edit):**
+  - `npx tsc --noEmit`: **exit 0**
+  - `npm test`: **exit 0** (**10/10 suites, 82/82 tests passed**)
+  - `metadata-audit.py --platform google`: **exit 0** (`critical=0, high=1 [missing standalone privacy_url file], medium=1 [missing standalone contact_email file]`)
+  - `app-store-compliance-guard.sh` (`v2.5.5`): **exit 1** (`critical=3` — `GOOGLE-PERM-BACKGROUND-LOCATION` core delivery tracking with Prominent Disclosure added, `GOOGLE-PLAY-BILLING` false positive on `order-contracts.ts:263` exempt per `D-020`, `MANUAL-READINESS-UNREAD` because `python3` is missing in Git Bash; `high=5, medium=2`; resolved `GOOGLE-TARGET-API`, `GOOGLE-MISSING-PRIVACY-POLICY`, `APPLE-2.3-FUTURE-FUNCTIONALITY`).
+- **Remaining Manual Play Console Items:** App Access demo driver account, Data Safety form, Background Location & Location Foreground Service declaration + demo video, Privacy Policy/Deletion URLs + contact email in Play Console, production keystore & `google-services.json` release AAB/APK build (requires JDK 17 or Gradle 8.5+ for Gradle 8.1.1), store screenshots, and 12-tester / 14-day closed test (if new personal account).
 
 

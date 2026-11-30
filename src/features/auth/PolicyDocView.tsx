@@ -94,7 +94,7 @@ export const PolicyDocView: React.FC<PolicyDocViewProps> = ({ document }) => {
       <View style={styles.footerCard}>
         <Text style={styles.footerHeading}>Partner Acknowledgement</Text>
         <Text style={styles.footerNote}>
-          By registering and accepting orders on KudiCart, the partner acknowledges
+          By registering and accepting orders on Affordz Driver, the partner acknowledges
           that they have reviewed and agree to the operational rules, safety
           requirements, and policies contained herein.
         </Text>

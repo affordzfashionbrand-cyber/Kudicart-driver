@@ -100,6 +100,7 @@ interface AuthState {
   // Actions
   login: (token: string, phone: string) => void;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   setKycStatus: (status: KycStatus) => void;
   setHasSeenKycApproved: (seen: boolean) => void;
   acknowledgeApprovalAsync: () => Promise<void>;
@@ -165,6 +166,44 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       phoneNumber: null,
       token: null,
       hasSeenKycApproved: false,
+    });
+  },
+
+  deleteAccount: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      await profileApi.deleteAccount();
+    } catch (err: any) {
+      const message = err?.message || 'Failed to delete driver account.';
+      set({ isLoading: false, error: message });
+      throw err;
+    }
+
+    const { driverId, phoneNumber } = get();
+    await notificationService.unregisterDeviceToken().catch(() => {});
+    notificationService.teardownListeners();
+    await firebaseAuthService.signOut().catch(() => {});
+    locationTrackingService.stopTracking();
+    driverSocket.resetSessionState();
+    driverSocket.disconnect();
+    useOrderStore.getState().clearOrders();
+    useDriverStore.getState().clearKycData();
+    useDriverStore.getState().setIsOnline(false);
+    useNotificationStore.getState().reset();
+    await persistApprovalSeenFlag(false, driverId, phoneNumber).catch(() => {});
+    setAuthToken(null);
+    resetAuthClientState();
+    set({
+      isAuthenticated: false,
+      driverId: null,
+      phoneNumber: null,
+      kycStatus: null,
+      rejectionReason: null,
+      token: null,
+      authMode: null,
+      hasSeenKycApproved: false,
+      isLoading: false,
+      error: null,
     });
   },
 

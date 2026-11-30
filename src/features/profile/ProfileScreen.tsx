@@ -89,7 +89,7 @@ export const ProfileScreen = ({ navigation }: any) => {
   const handleLogout = () => {
     Alert.alert(
       'Log Out',
-      'Are you sure you want to log out of KudiCart Driver?',
+      'Are you sure you want to log out of Affordz Driver?',
       [
         { text: 'Cancel', style: 'cancel' },
         {

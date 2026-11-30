@@ -64,7 +64,7 @@ export const RateCardsSubview: React.FC = () => {
       <View style={styles.policyHeaderCard}>
         <View style={styles.policyHeaderRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.policyTitle}>KudiCart Delivery Partner Rate Card</Text>
+            <Text style={styles.policyTitle}>Affordz Delivery Partner Rate Card</Text>
             <Text style={styles.policySubtitle}>
               Base Payout ₹{basePayout}/order • Floating Cash Limit ₹
               {(rateCard?.floatingCashLimit ?? 0).toLocaleString('en-IN')}

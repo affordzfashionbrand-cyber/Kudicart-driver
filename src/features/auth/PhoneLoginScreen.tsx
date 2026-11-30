@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, Image, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  Linking,
+} from 'react-native';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { typography } from '../../theme/typography';
@@ -196,6 +207,27 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
             {Boolean(termsError) && (
               <Text style={styles.validationError}>{termsError}</Text>
             )}
+            <View style={styles.publicLinksRow}>
+              <TouchableOpacity
+                onPress={() => {
+                  Linking.openURL('https://affordz.com/privacy-policy').catch(() => {});
+                }}
+                accessibilityRole="link"
+                accessibilityLabel="Open Online Privacy Policy"
+              >
+                <Text style={styles.publicLinkText}>Online Privacy Policy</Text>
+              </TouchableOpacity>
+              <Text style={styles.publicLinkSeparator}>•</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  Linking.openURL('https://affordz.com/delete-account').catch(() => {});
+                }}
+                accessibilityRole="link"
+                accessibilityLabel="Account Deletion Policy"
+              >
+                <Text style={styles.publicLinkText}>Delete Account</Text>
+              </TouchableOpacity>
+            </View>
             {Boolean(submitError) && (
               <View
                 style={{
@@ -349,6 +381,22 @@ const styles = StyleSheet.create({
   linkText: {
     color: colors.primary,
     fontWeight: '500',
+  },
+  publicLinksRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.m,
+    gap: 8,
+  },
+  publicLinkText: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  publicLinkSeparator: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
   footer: {
     marginTop: spacing.xxl,

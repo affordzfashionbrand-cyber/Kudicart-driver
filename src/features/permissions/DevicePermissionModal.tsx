@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
-  BackHandler,
   StyleSheet,
 } from 'react-native';
 import { KudiIcon } from '../../components/KudiIcon';
@@ -14,46 +13,74 @@ import { usePermissionStore } from '../../store/usePermissionStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { PermissionKey } from '../../services/permissionService';
 
-interface PermissionStep {
+export interface PermissionStep {
   key: PermissionKey;
   iconName: 'navigation' | 'camera' | 'notifications' | 'phone';
   dialogTitle: string;
   description: string;
   essentialTag: string;
+  isProminentDisclosure?: boolean;
+  disclosureDetails?: string[];
+  declineLabel?: string;
+  allowLabel?: string;
 }
 
-const ALL_PERMISSION_STEPS: PermissionStep[] = [
+export const ALL_PERMISSION_STEPS: PermissionStep[] = [
   {
     key: 'location',
     iconName: 'navigation',
-    dialogTitle: 'Allow "KudiCart" to access your location?',
+    dialogTitle: 'Location Access for Deliveries',
     description:
-      'Enable location access to receive nearby delivery orders, guide your route to the darkstore and customer, and track live order progress.',
-    essentialTag: 'Required for order dispatch',
+      'Affordz Driver uses your location to navigate routes between darkstore hubs and customers, verify arrivals, and support active deliveries.',
+    essentialTag: 'Required for order navigation',
+    declineLabel: 'Not Now',
+    allowLabel: 'Allow',
+  },
+  {
+    key: 'backgroundLocation',
+    iconName: 'navigation',
+    dialogTitle: 'Background Location Disclosure',
+    description:
+      'Affordz Driver collects background GPS location only during active deliveries (PICKED_UP to OUT_FOR_DELIVERY) to power live customer and operations order tracking when your screen is locked or navigation is open. Background tracking stops automatically on delivery completion.',
+    essentialTag: 'Active deliveries only • Stops on completion',
+    isProminentDisclosure: true,
+    disclosureDetails: [
+      'Data collected: Background GPS location coordinates.',
+      'Why it is needed: Live customer & ops order tracking only during active deliveries (PICKED_UP → OUT_FOR_DELIVERY).',
+      'When it stops: Stops automatically when the delivery is DELIVERED, CANCELLED, or FAILED.',
+    ],
+    declineLabel: 'Decline',
+    allowLabel: 'Continue',
   },
   {
     key: 'camera',
     iconName: 'camera',
-    dialogTitle: 'Allow "KudiCart" to access your camera?',
+    dialogTitle: 'Camera Access for Delivery Proof',
     description:
-      'Enable camera access to photograph parcel drop-offs, scan return packages, and record delivery handover proof.',
+      'Affordz Driver uses your camera to photograph parcel drop-offs, inspect Try & Buy return packages, and capture verification photos.',
     essentialTag: 'Proof of delivery capture',
+    declineLabel: 'Not Now',
+    allowLabel: 'Allow',
   },
   {
     key: 'notifications',
     iconName: 'notifications',
-    dialogTitle: 'Allow "KudiCart" to send you notifications?',
+    dialogTitle: 'Order & Dispatch Notifications',
     description:
-      'Enable notifications to receive real-time order alerts, urgent customer messages, and dispatch updates.',
+      'Enable notifications to receive real-time order alerts, dispatch updates, and delivery reminders from Affordz Driver.',
     essentialTag: 'Instant order dispatch alerts',
+    declineLabel: 'Not Now',
+    allowLabel: 'Allow',
   },
   {
     key: 'phoneDialer',
     iconName: 'phone',
-    dialogTitle: 'Allow "KudiCart" to make phone calls?',
+    dialogTitle: 'Customer & Hub Calling',
     description:
-      'Enable call access to contact customers and darkstore dispatchers directly from the app during active deliveries.',
-    essentialTag: 'Customer & hub communication',
+      'Affordz Driver opens your device phone dialer so you can call customers and hub dispatchers during active deliveries without accessing contacts or call logs.',
+    essentialTag: 'Uses system phone dialer',
+    declineLabel: 'Not Now',
+    allowLabel: 'Continue',
   },
 ];
 
@@ -63,97 +90,92 @@ export const DevicePermissionModal = () => {
     checkAll,
     requestPermission,
     setPermissionDecision,
+    openSettings,
     completeDeviceSetup,
     areAllPermissionsGranted,
     isPermissionGranted,
     permissionDecisions,
-    permissions,
   } = usePermissionStore();
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [settingsPromptStep, setSettingsPromptStep] = useState<PermissionStep | null>(null);
 
   useEffect(() => {
     checkAll().catch(() => {});
   }, [checkAll]);
 
-  // Find the first required permission that is not yet granted
+  // Find the first permission step that has not been granted or declined yet
   const currentStep = useMemo(() => {
-    return ALL_PERMISSION_STEPS.find((step) => !isPermissionGranted(step.key));
-  }, [permissions, permissionDecisions, isPermissionGranted]);
+    return ALL_PERMISSION_STEPS.find(
+      (step) =>
+        !isPermissionGranted(step.key) &&
+        permissionDecisions[step.key] !== 'denied',
+    );
+  }, [permissionDecisions, isPermissionGranted]);
 
   // If driver is not authenticated or KYC is not approved, do not show modal
   if (!isAuthenticated || kycStatus !== 'APPROVED') {
     return null;
   }
 
-  // If all permissions are granted, complete device setup and render nothing
-  if (!currentStep || areAllPermissionsGranted()) {
+  // If every step has been decided and no inline settings prompt is open, render nothing
+  if (!settingsPromptStep && !currentStep) {
     return null;
   }
 
-  const closeApp = () => {
-    if (Platform.OS === 'android') {
-      BackHandler.exitApp();
-      return;
-    }
+  const activeStep = settingsPromptStep || currentStep!;
 
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      try {
-        window.open('', '_self', '');
-        window.close();
-      } catch {}
-
-      try {
-        window.close();
-      } catch {}
-
-      // If browser security blocks script from closing a user-opened tab, redirect to blank page
-      try {
-        window.location.replace('about:blank');
-      } catch {
-        try {
-          window.location.href = 'about:blank';
-        } catch {}
-      }
+  const finalizeIfDone = (updatedKey: PermissionKey) => {
+    const remaining = ALL_PERMISSION_STEPS.filter(
+      (s) =>
+        s.key !== updatedKey &&
+        !isPermissionGranted(s.key) &&
+        permissionDecisions[s.key] !== 'denied',
+    );
+    if (remaining.length === 0 && areAllPermissionsGranted()) {
+      completeDeviceSetup();
     }
   };
 
   const handleAllow = async () => {
-    if (isProcessing || !currentStep) return;
+    if (isProcessing || !activeStep) return;
     setIsProcessing(true);
     try {
-      if (Platform.OS === 'android') {
-        const osStatus = await requestPermission(currentStep.key).catch(() => 'denied');
-        if (osStatus === 'denied' || osStatus === 'never_ask_again') {
-          setPermissionDecision(currentStep.key, 'denied');
-          closeApp();
-          return;
-        }
+      const osStatus = await requestPermission(activeStep.key).catch(() => 'denied' as const);
+      if (
+        Platform.OS === 'android' &&
+        (osStatus === 'denied' || osStatus === 'never_ask_again')
+      ) {
+        setPermissionDecision(activeStep.key, 'denied');
+        setSettingsPromptStep(activeStep);
+        return;
+      }
+
+      if (osStatus === 'denied' || osStatus === 'never_ask_again') {
+        setPermissionDecision(activeStep.key, 'denied');
       } else {
-        // Web: trigger request if browser supports, but don't close app on explicit user Allow
-        try {
-          await requestPermission(currentStep.key);
-        } catch {}
+        setPermissionDecision(activeStep.key, 'granted');
       }
-      setPermissionDecision(currentStep.key, 'granted');
-
-      const remainingUngranted = ALL_PERMISSION_STEPS.filter(
-        (s) => s.key !== currentStep.key && !isPermissionGranted(s.key)
-      );
-
-      if (remainingUngranted.length === 0) {
-        completeDeviceSetup();
-      }
+      setSettingsPromptStep(null);
+      finalizeIfDone(activeStep.key);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleDeny = () => {
-    if (!currentStep) return;
-    // Denying any permission immediately closes the application automatically
-    setPermissionDecision(currentStep.key, 'denied');
-    closeApp();
+  const handleDecline = () => {
+    if (!activeStep || isProcessing) return;
+    // Record denial gracefully without closing or exiting the app
+    setPermissionDecision(activeStep.key, 'denied');
+    setSettingsPromptStep(null);
+  };
+
+  const handleOpenSettings = async () => {
+    await openSettings().catch(() => false);
+  };
+
+  const handleContinueAfterDenial = () => {
+    setSettingsPromptStep(null);
   };
 
   return (
@@ -168,24 +190,48 @@ export const DevicePermissionModal = () => {
             {/* Centered Brand Icon */}
             <View style={modalStyles.iconCircle}>
               <KudiIcon
-                name={currentStep.iconName}
+                name={activeStep.iconName}
                 size={26}
                 color={colors.primary}
               />
             </View>
 
-            {/* Dialog Title */}
-            <Text style={modalStyles.dialogTitle}>{currentStep.dialogTitle}</Text>
-
-            {/* Delivery Rationale */}
-            <Text style={modalStyles.dialogDescription}>
-              {currentStep.description}
+            {/* Honest Explanatory Header */}
+            <Text style={modalStyles.dialogTitle}>
+              {settingsPromptStep
+                ? `${activeStep.dialogTitle} Not Granted`
+                : activeStep.dialogTitle}
             </Text>
+
+            {/* Rationale or Contextual Settings Prompt */}
+            {settingsPromptStep ? (
+              <Text style={modalStyles.dialogDescription}>
+                You can continue using Affordz Driver now. Features that depend on{' '}
+                {activeStep.dialogTitle.toLowerCase()} are paused until you enable permission in
+                device Settings.
+              </Text>
+            ) : (
+              <>
+                <Text style={modalStyles.dialogDescription}>
+                  {activeStep.description}
+                </Text>
+
+                {activeStep.isProminentDisclosure && activeStep.disclosureDetails ? (
+                  <View style={modalStyles.disclosureBox}>
+                    {activeStep.disclosureDetails.map((line, index) => (
+                      <Text key={index} style={modalStyles.disclosureItem}>
+                        • {line}
+                      </Text>
+                    ))}
+                  </View>
+                ) : null}
+              </>
+            )}
 
             {/* Context Pill */}
             <View style={modalStyles.tagPill}>
               <Text style={modalStyles.tagPillText}>
-                {currentStep.essentialTag}
+                {activeStep.essentialTag}
               </Text>
             </View>
           </View>
@@ -193,36 +239,36 @@ export const DevicePermissionModal = () => {
           {/* Horizontal Divider */}
           <View style={modalStyles.dividerHorizontal} />
 
-          {/* Split Action Buttons (Allow & Deny never wrap) */}
-          <View style={modalStyles.actionRow}>
-            <TouchableOpacity
-              style={modalStyles.actionBtn}
-              onPress={handleDeny}
-              activeOpacity={0.7}
-              disabled={isProcessing}
-            >
-              <Text
-                numberOfLines={1}
-                style={[
-                  modalStyles.denyText,
-                  Platform.OS === 'web' && ({ userSelect: 'none' } as any),
-                ]}
+          {/* Split Action Buttons */}
+          {settingsPromptStep ? (
+            <View style={modalStyles.actionRow}>
+              <TouchableOpacity
+                style={modalStyles.actionBtn}
+                onPress={handleContinueAfterDenial}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Continue"
               >
-                Deny
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    modalStyles.denyText,
+                    Platform.OS === 'web' && ({ userSelect: 'none' } as any),
+                  ]}
+                >
+                  Continue
+                </Text>
+              </TouchableOpacity>
 
-            <View style={modalStyles.dividerVertical} />
+              <View style={modalStyles.dividerVertical} />
 
-            <TouchableOpacity
-              style={modalStyles.actionBtn}
-              onPress={handleAllow}
-              activeOpacity={0.7}
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
+              <TouchableOpacity
+                style={modalStyles.actionBtn}
+                onPress={handleOpenSettings}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Open Settings"
+              >
                 <Text
                   numberOfLines={1}
                   style={[
@@ -230,11 +276,57 @@ export const DevicePermissionModal = () => {
                     Platform.OS === 'web' && ({ userSelect: 'none' } as any),
                   ]}
                 >
-                  Allow
+                  Open Settings
                 </Text>
-              )}
-            </TouchableOpacity>
-          </View>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={modalStyles.actionRow}>
+              <TouchableOpacity
+                style={modalStyles.actionBtn}
+                onPress={handleDecline}
+                activeOpacity={0.7}
+                disabled={isProcessing}
+                accessibilityRole="button"
+                accessibilityLabel={activeStep.declineLabel || 'Not Now'}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    modalStyles.denyText,
+                    Platform.OS === 'web' && ({ userSelect: 'none' } as any),
+                  ]}
+                >
+                  {activeStep.declineLabel || 'Not Now'}
+                </Text>
+              </TouchableOpacity>
+
+              <View style={modalStyles.dividerVertical} />
+
+              <TouchableOpacity
+                style={modalStyles.actionBtn}
+                onPress={handleAllow}
+                activeOpacity={0.7}
+                disabled={isProcessing}
+                accessibilityRole="button"
+                accessibilityLabel={activeStep.allowLabel || 'Allow'}
+              >
+                {isProcessing ? (
+                  <ActivityIndicator size="small" color={colors.primary} />
+                ) : (
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      modalStyles.allowText,
+                      Platform.OS === 'web' && ({ userSelect: 'none' } as any),
+                    ]}
+                  >
+                    {activeStep.allowLabel || 'Allow'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       </View>
     </View>
@@ -261,7 +353,7 @@ const modalStyles = StyleSheet.create({
   },
   dialogCard: {
     width: '90%',
-    maxWidth: 340,
+    maxWidth: 350,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     overflow: 'hidden',
@@ -303,6 +395,23 @@ const modalStyles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 10,
+  },
+  disclosureBox: {
+    width: '100%',
+    backgroundColor: '#FFF7F2',
+    borderWidth: 1,
+    borderColor: '#FED7AA',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 10,
+    gap: 4,
+  },
+  disclosureItem: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#7C2D12',
+    fontWeight: '500',
   },
   tagPill: {
     backgroundColor: '#F7F7F5',

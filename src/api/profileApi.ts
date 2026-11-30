@@ -159,4 +159,10 @@ export const profileApi = {
       body: JSON.stringify(coords),
     });
   },
+
+  deleteAccount: async () => {
+    return request<{ success: boolean; message?: string }>('/driver/profile/me', {
+      method: 'DELETE',
+    });
+  },
 };

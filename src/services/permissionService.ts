@@ -287,13 +287,8 @@ class PermissionService {
       }
 
       if (key === 'phoneDialer') {
-        if (PermissionsAndroid?.PERMISSIONS?.CALL_PHONE) {
-          const hasCall = await PermissionsAndroid.check(
-            PermissionsAndroid.PERMISSIONS.CALL_PHONE
-          );
-          return hasCall ? 'granted' : 'not_requested';
-        }
-        return 'not_requested';
+        // System dialer (tel:) launches ACTION_DIAL without requiring CALL_PHONE permission.
+        return 'granted';
       }
     } catch {
       return 'denied';
@@ -309,12 +304,12 @@ class PermissionService {
         const res = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
           {
-            title: 'KudiCart Precise Location Access',
+            title: 'Location Access for Deliveries',
             message:
-              'KudiCart needs high-accuracy location to calculate live route navigation, verify darkstore arrivals, and dispatch nearby delivery requests.',
+              'Affordz Driver uses your location to calculate delivery routes, verify darkstore arrivals, and support active order tracking.',
             buttonNeutral: 'Ask Later',
-            buttonNegative: 'Deny',
-            buttonPositive: 'Allow Precise Location',
+            buttonNegative: 'Not Now',
+            buttonPositive: 'Allow Location',
           }
         );
         return this.mapAndroidResult(res);
@@ -338,12 +333,12 @@ class PermissionService {
           const res = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
             {
-              title: 'Allow All The Time Location Access',
+              title: 'Background Location for Active Deliveries',
               message:
-                'Select "Allow all the time" in device settings so delivery tracking continues seamlessly when your phone is locked or navigation is minimized.',
-              buttonNeutral: 'Later',
-              buttonNegative: 'Deny',
-              buttonPositive: 'Configure',
+                'Select "Allow all the time" so live customer and operations tracking continues during active deliveries (PICKED_UP to OUT_FOR_DELIVERY) when your screen is locked or navigation is open.',
+              buttonNeutral: 'Not Now',
+              buttonNegative: 'Decline',
+              buttonPositive: 'Continue',
             }
           );
           return this.mapAndroidResult(res);
@@ -355,11 +350,11 @@ class PermissionService {
         const res = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.CAMERA,
           {
-            title: 'Camera Access Required',
+            title: 'Camera Access for Delivery Proof',
             message:
-              'KudiCart needs your camera to photograph parcel drop-offs, return verification packages, and capture your partner KYC selfie.',
+              'Affordz Driver needs your camera to photograph parcel drop-offs, return verification packages, and capture your partner KYC selfie.',
             buttonNeutral: 'Later',
-            buttonNegative: 'Deny',
+            buttonNegative: 'Not Now',
             buttonPositive: 'Allow Camera',
           }
         );
@@ -372,11 +367,11 @@ class PermissionService {
           const res = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
             {
-              title: 'Enable Order Alerts',
+              title: 'Order & Dispatch Notifications',
               message:
-                'Receive immediate push notifications when urgent customer orders are assigned to your delivery route.',
+                'Receive immediate push notifications when customer orders are assigned to your delivery route.',
               buttonNeutral: 'Later',
-              buttonNegative: 'Block',
+              buttonNegative: 'Not Now',
               buttonPositive: 'Enable Alerts',
             }
           );
@@ -396,19 +391,7 @@ class PermissionService {
       }
 
       if (key === 'phoneDialer') {
-        if (PermissionsAndroid?.PERMISSIONS?.CALL_PHONE) {
-          const res = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.CALL_PHONE,
-            {
-              title: 'KudiCart Phone Call Access',
-              message:
-                'KudiCart needs phone call access to connect you directly with customers and hub dispatchers during deliveries.',
-              buttonPositive: 'Allow Calls',
-              buttonNegative: 'Deny',
-            }
-          );
-          return this.mapAndroidResult(res);
-        }
+        // System dialer (tel:) launches ACTION_DIAL without requiring CALL_PHONE permission.
         return 'granted';
       }
     } catch {

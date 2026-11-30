@@ -1,5 +1,5 @@
 /**
- * KudiCart Delivery Partner Legal Policies
+ * Affordz Driver — Delivery Partner Legal Policies
  * Standard Partner Policy — Delivery Terms & Privacy Guidelines
  */
 
@@ -26,7 +26,7 @@ export interface LegalDocument {
 }
 
 export const TERMS_AND_CONDITIONS: LegalDocument = {
-  title: 'KudiCart Delivery Partner Terms & Conditions',
+  title: 'Affordz Driver Delivery Partner Terms & Conditions',
   version: 'Standard Partner Policy',
   location: 'India Operations',
   lastUpdated: 'Effective October 2026',
@@ -34,15 +34,15 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '1. Purpose',
       content: [
-        'This Delivery Partner Policy defines the working structure, delivery payouts, incentives, attendance requirements, performance targets, and operational rules for KudiCart Delivery Partners.',
-        'The policy is designed to provide delivery partners with a reasonable earning opportunity while maintaining sustainable delivery economics for KudiCart.',
+        'This Delivery Partner Policy defines the working structure, delivery payouts, incentives, attendance requirements, performance targets, and operational rules for Affordz Driver Delivery Partners.',
+        'The policy is designed to provide delivery partners with a reasonable earning opportunity while maintaining sustainable delivery economics for Affordz.',
         'This policy may be reviewed and modified based on actual operational data, delivery demand, partner feedback, and business requirements.',
       ],
     },
     {
       title: '2. Delivery Partner Categories & Commitments',
       content: [
-        'KudiCart operates two delivery partner categories:',
+        'Affordz operates two delivery partner categories:',
       ],
       subsections: [
         {
@@ -78,7 +78,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
         '2. Work 6 days during the applicable week.',
         '3. Complete at least the weekly threshold (119 orders for FT, 75 orders for PT).',
         '4. Maintain required availability during assigned working hours.',
-        '5. Follow KudiCart delivery and operational procedures.',
+        '5. Follow Affordz delivery and operational procedures.',
         '6. Maintain accurate GPS/app activity where required.',
         '7. Have no serious policy, safety, fraud, or misconduct violation.',
         '8. Complete only genuine and verified deliveries.',
@@ -87,7 +87,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '4. Delivery Distance & Base Payout Structure',
       content: [
-        'KudiCart delivery partners receive the following base payout for eligible completed deliveries:',
+        'Affordz delivery partners receive the following base payout for eligible completed deliveries:',
       ],
       table: {
         headers: ['Delivery Distance', 'Base Payout'],
@@ -131,8 +131,8 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '6. Peak-Hour Incentives & Customer Tips',
       content: [
-        'Peak-Hour Incentive: When high-demand periods are officially activated by KudiCart, an additional ₹5 per eligible completed order is credited.',
-        'Customer Tips: 100% of customer tips belong to the Delivery Partner. KudiCart does not retain any portion or commission from customer tips.',
+        'Peak-Hour Incentive: When high-demand periods are officially activated by Affordz, an additional ₹5 per eligible completed order is credited.',
+        'Customer Tips: 100% of customer tips belong to the Delivery Partner. Affordz does not retain any portion or commission from customer tips.',
         'Tips are separate from base delivery payout, daily incentives, peak-hour incentives, and attendance bonuses.',
       ],
     },
@@ -154,7 +154,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '8. Eligible Order Criteria',
       content: [
-        'To qualify for payout and incentives, an order must be a genuine KudiCart-dispatched Affordz order, assigned through approved dispatch, successfully picked up, delivered to the customer, and verified via GPS/system.',
+        'To qualify for payout and incentives, an order must be a genuine Affordz-dispatched order, assigned through approved dispatch, successfully picked up, delivered to the customer, and verified via GPS/system.',
         'Non-qualifying orders include: cancelled orders, fake/duplicate orders, fraudulent orders, orders incorrectly marked as completed, orders not actually delivered, or orders identified as manipulated.',
       ],
     },
@@ -181,14 +181,14 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '12. Store & Pickup Operations',
       content: [
-        'Partners collect orders from KudiCart darkstores, Affordz partner fashion stores, or approved pickup locations.',
-        'Verify order items and package integrity before departure. Report any store delay promptly through the approved KudiCart support channel.',
+        'Partners collect orders from Affordz darkstore hubs, partner fashion stores, or approved pickup locations.',
+        'Verify order items and package integrity before departure. Report any store delay promptly through the approved Affordz support channel.',
       ],
     },
     {
       title: '13. Cancellations & Customer Unavailable Situations',
       content: [
-        'If a customer is unavailable, follow the KudiCart escalation process. Never leave packages at unauthorized locations or self-dispose of orders.',
+        'If a customer is unavailable, follow the Affordz escalation process. Never leave packages at unauthorized locations or self-dispose of orders.',
         'If an order is cancelled before/during delivery, payout is assessed based on whether the partner reached pickup, collected items, or followed instructions.',
       ],
     },
@@ -216,7 +216,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
     {
       title: '17. No Guaranteed Income Disclaimer',
       content: [
-        'KudiCart does NOT guarantee a fixed daily or weekly income. Earnings depend on eligible orders, distances, demand, and partner availability.',
+        'Affordz does NOT guarantee a fixed daily or weekly income. Earnings depend on eligible orders, distances, demand, and partner availability.',
         'The ₹1,100 Full-Time and ₹500 Part-Time bonuses are conditional performance bonuses, not guaranteed payments.',
       ],
     },
@@ -224,7 +224,7 @@ export const TERMS_AND_CONDITIONS: LegalDocument = {
 };
 
 export const PRIVACY_POLICY: LegalDocument = {
-  title: 'KudiCart Delivery Partner Privacy Policy',
+  title: 'Affordz Driver Delivery Partner Privacy Policy',
   version: 'Standard Partner Policy',
   location: 'India Operations',
   lastUpdated: 'Effective October 2026',
@@ -232,7 +232,7 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: '1. Customer Data Protection & Confidentiality',
       content: [
-        'Delivery Partners receive access to customer contact details and delivery addresses solely for the purpose of executing approved KudiCart deliveries.',
+        'Delivery Partners receive access to customer contact details and delivery addresses solely for the purpose of executing approved Affordz deliveries.',
         'Delivery Partners are strictly prohibited from:',
         '• Sharing or disclosing customer telephone numbers or delivery locations to any third party.',
         '• Storing, copying, screenshotting, or saving customer contact details on personal devices beyond active delivery execution.',
@@ -241,12 +241,12 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
     },
     {
-      title: '2. Partner Information Collected by KudiCart',
+      title: '2. Partner Information Collected by Affordz',
       content: [
-        'To facilitate identity verification, statutory tax compliance, shift assignment, and secure payouts, KudiCart collects and processes:',
+        'To facilitate identity verification, statutory tax compliance, shift assignment, and secure payouts, Affordz collects and processes:',
         '• Identity & KYC Records: Full legal name, verified mobile phone number, residential address, emergency contact, photograph, Aadhaar number, PAN card, and Driving Licence.',
         '• Vehicle Details: Vehicle make, model, registration number (RC), pollution certificate, and insurance coverage.',
-        '• Real-time Telemetry: Live GPS location coordinates, delivery route trails, speed, and app engagement timestamps during online shifts.',
+        '• Real-time Telemetry: Live GPS location coordinates, delivery route trails, speed, and app engagement timestamps during active deliveries.',
         '• Transaction Records: Bank account details for weekly direct deposits, ledger earnings, bonus credits, and COD settlements.',
       ],
     },
@@ -264,17 +264,18 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       title: '4. Location & GPS Tracking Transparency',
       content: [
-        'GPS location tracking is activated exclusively when the partner toggles "Online" or accepts an active order assignment.',
-        'Location tracking allows KudiCart darkstores, Affordz partner stores, and customers to monitor delivery transit in real time.',
-        'Partners may toggle "Offline" at any time to suspend telemetry recording, subject to shift scheduling guidelines.',
+        'Background GPS location tracking is active exclusively during active deliveries (PICKED_UP to OUT_FOR_DELIVERY) and stops automatically when the order reaches DELIVERED, CANCELLED, or FAILED.',
+        'Location tracking allows Affordz darkstore hubs, partner stores, and customers to monitor delivery transit in real time.',
+        'Partners may toggle "Offline" at any time when not fulfilling an active delivery.',
       ],
     },
     {
-      title: '5. Data Security, Retention & Partner Rights',
+      title: '5. Data Security, Retention & Account Deletion',
       content: [
-        'KudiCart stores all partner records in secure cloud data environments with strict role-based access control and encryption in transit.',
+        'Affordz stores all partner records in secure cloud data environments with strict role-based access control and encryption in transit.',
         'Financial and tax-related transaction histories are retained in compliance with applicable Indian commercial and tax laws.',
-        'Partners may request updates to their vehicle details, banking information, or review their stored profile documents by contacting the KudiCart Fleet Support Desk.',
+        'Partners may delete their partner account directly inside Profile > About > Delete Partner Account, or submit a deletion request online at https://affordz.com/delete-account.',
+        'Full Privacy Policy: https://affordz.com/privacy-policy • Support: concierge@affordz.in • Grievance Officer: grievance@affordz.in.',
       ],
     },
   ],
