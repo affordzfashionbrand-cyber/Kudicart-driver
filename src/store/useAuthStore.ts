@@ -17,6 +17,24 @@ import { locationTrackingService } from '../services/locationTrackingService';
 import { useOrderStore } from './useOrderStore';
 import { useDriverStore } from './useDriverStore';
 import { useNotificationStore } from './useNotificationStore';
+import { useLocationStore } from './useLocationStore';
+import { queryClient } from '../lib/queryClient';
+
+async function runWithTimeout<T>(task: Promise<T>, timeoutMs: number): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    return await Promise.race([
+      task,
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
+}
 
 export type KycStatus = 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED';
 
@@ -144,28 +162,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     try {
-      await notificationService.unregisterDeviceToken().catch(() => {});
+      await runWithTimeout(notificationService.unregisterDeviceToken().catch(() => {}), 2000);
       notificationService.teardownListeners();
-      await authApi.logout();
+      await runWithTimeout(authApi.logout().catch(() => {}), 2000);
     } catch {
       // Local fallback
     }
     // Preserve per-driver onboarding acknowledgment in persistent storage across logouts
-    locationTrackingService.stopTracking();
-    driverSocket.disconnect();
-    useOrderStore.getState().clearOrders();
-    useDriverStore.getState().clearKycData();
-    useDriverStore.getState().setIsOnline(false);
-    useNotificationStore.getState().reset();
-    setAuthToken(null);
     set({
       isAuthenticated: false,
       driverId: null,
       kycStatus: null,
       phoneNumber: null,
       token: null,
+      authMode: null,
       hasSeenKycApproved: false,
     });
+    locationTrackingService.stopTracking();
+    useLocationStore.getState().resetLocationState();
+    driverSocket.disconnect();
+    useOrderStore.getState().clearOrders();
+    useDriverStore.getState().clearKycData();
+    useDriverStore.getState().setIsOnline(false);
+    useNotificationStore.getState().reset();
+    queryClient.clear();
+    setAuthToken(null);
   },
 
   setKycStatus: (status) => {
@@ -456,13 +477,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 }));
 
 const rawStoreLogout = useAuthStore.getState().logout;
+let logoutInFlightPromise: Promise<void> | null = null;
 useAuthStore.setState({
   logout: async () => {
-    await firebaseAuthService.signOut().catch(() => {});
-    resetAuthClientState();
-    driverSocket.resetSessionState();
-    await rawStoreLogout();
-    useAuthStore.setState({ authMode: null });
+    if (!logoutInFlightPromise) {
+      logoutInFlightPromise = (async () => {
+        try {
+          await runWithTimeout(firebaseAuthService.signOut().catch(() => {}), 1500);
+          resetAuthClientState();
+          driverSocket.resetSessionState();
+          await rawStoreLogout();
+          useAuthStore.setState({ authMode: null });
+        } finally {
+          logoutInFlightPromise = null;
+        }
+      })();
+    }
+    return logoutInFlightPromise;
   },
 });
 

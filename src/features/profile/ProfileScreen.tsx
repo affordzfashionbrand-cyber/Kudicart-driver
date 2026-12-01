@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native';
+import {
+  ActivityIndicator,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { useDriverStore } from '../../store/useDriverStore';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -41,6 +50,8 @@ export const ProfileScreen = ({ navigation }: any) => {
   const { profile, isOnline, fetchProfileAsync } = useDriverStore();
   const { logout } = useAuthStore();
   const [versionStatus, setVersionStatus] = useState<AppVersionStatus | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     fetchProfileAsync?.();
@@ -87,20 +98,24 @@ export const ProfileScreen = ({ navigation }: any) => {
   };
 
   const handleLogout = () => {
-    Alert.alert(
-      'Log Out',
-      'Are you sure you want to log out of KudiCart Driver?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Log Out',
-          style: 'destructive',
-          onPress: () => {
-            logout();
-          },
-        },
-      ]
-    );
+    if (isLoggingOut) return;
+    setShowLogoutConfirm(true);
+  };
+
+  const handleCancelLogout = () => {
+    if (isLoggingOut) return;
+    setShowLogoutConfirm(false);
+  };
+
+  const handleConfirmLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setIsLoggingOut(false);
+      setShowLogoutConfirm(false);
+    }
   };
 
   return (
@@ -227,15 +242,69 @@ export const ProfileScreen = ({ navigation }: any) => {
 
         {/* 4. LOG OUT BUTTON */}
         <TouchableOpacity
+          testID="profile-logout-btn"
           style={styles.logoutButton}
           onPress={handleLogout}
           activeOpacity={0.8}
+          disabled={isLoggingOut}
           accessibilityRole="button"
           accessibilityLabel="Log Out"
         >
           <Text style={styles.logoutButtonText}>Log Out</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <Modal
+        visible={showLogoutConfirm}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCancelLogout}
+      >
+        <Pressable
+          style={styles.logoutModalBackdrop}
+          onPress={handleCancelLogout}
+          accessibilityRole="none"
+        >
+          <Pressable
+            style={styles.logoutModalCard}
+            onPress={(e) => e.stopPropagation?.()}
+            accessibilityRole="alert"
+          >
+            <Text style={styles.logoutModalTitle}>Log Out</Text>
+            <Text style={styles.logoutModalMessage}>
+              Are you sure you want to log out of KudiCart Driver?
+            </Text>
+            <View style={styles.logoutModalActions}>
+              <TouchableOpacity
+                testID="logout-cancel-btn"
+                style={styles.logoutCancelBtn}
+                onPress={handleCancelLogout}
+                disabled={isLoggingOut}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Cancel log out"
+              >
+                <Text style={styles.logoutCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                testID="logout-confirm-btn"
+                style={styles.logoutConfirmBtn}
+                onPress={handleConfirmLogout}
+                disabled={isLoggingOut}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Confirm log out"
+              >
+                {isLoggingOut ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.logoutConfirmText}>Log Out</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScreenContainer>
   );
 };
