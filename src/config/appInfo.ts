@@ -1,5 +1,5 @@
 export const APP_VERSION = '1.0.0';
-export const APP_NAME = 'KudiCart Driver';
+export const APP_NAME = 'Affordz Driver';
 
 export function compareSemver(a: string, b: string): number {
   const parse = (v: string) =>

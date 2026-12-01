@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -15,12 +16,13 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
 import com.kudicartdriverapp.MainActivity;
 import com.kudicartdriverapp.R;
 
 /**
- * KudiCart Driver - Production Location Foreground Service
+ * Affordz Driver - Production Location Foreground Service
  * Compliant with Android 10+ background location rules and Android 14+ foreground service types.
  * Maintains persistent system notification during active delivery tracking.
  */
@@ -63,10 +65,10 @@ public class LocationForegroundService extends Service implements LocationListen
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "KudiCart Active Delivery Tracking",
+                "Affordz Driver Active Delivery Tracking",
                 NotificationManager.IMPORTANCE_LOW
             );
-            channel.setDescription("Persistent status indicator for KudiCart active delivery tracking");
+            channel.setDescription("Persistent status indicator for Affordz Driver active delivery tracking");
             channel.setShowBadge(false);
 
             NotificationManager manager = getSystemService(NotificationManager.class);
@@ -87,7 +89,7 @@ public class LocationForegroundService extends Service implements LocationListen
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, flags);
 
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("KudiCart Delivery Tracking Active")
+            .setContentTitle("Affordz Driver Delivery Tracking Active")
             .setContentText("Transmitting GPS coordinates for your active customer delivery")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
@@ -96,7 +98,14 @@ public class LocationForegroundService extends Service implements LocationListen
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build();
 
-        startForeground(NOTIFICATION_ID, notification);
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ? ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                : 0
+        );
     }
 
     private void startLocationTracking() {

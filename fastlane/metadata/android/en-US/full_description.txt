@@ -1,0 +1,15 @@
+Affordz Driver is the official delivery partner app for fulfilling curated fashion, footwear, beauty, and accessory orders from Affordz neighborhood dark store hubs.
+
+KEY FEATURES FOR DELIVERY PARTNERS
+- Partner Onboarding & KYC: Submit driver details, vehicle information, and verification documents securely inside the app.
+- Duty & Shift Availability: Toggle online or offline availability and review your assigned dark store hub and daily shift schedule.
+- Assigned Order Queue & Route Guidance: Accept assigned deliveries, navigate pickup-to-drop routes with Google Maps turn-by-turn guidance, and confirm arrival.
+- Doorstep Try & Buy Workflow: Manage Try & Buy trial handovers, return item collection checklists, and hub store reconciliation when items are returned.
+- Earnings & Rate Cards: View completed trip payouts, daily milestones, and transparent rate cards.
+- Instant Order Alerts: Receive push notifications for newly assigned deliveries and dispatch updates.
+
+LOCATION & PRIVACY TRANSPARENCY
+- Foreground and background location access are used to support hub arrival verification, route navigation, and live customer and operations tracking exclusively during active deliveries (PICKED_UP to OUT_FOR_DELIVERY). Background location tracking stops automatically when a delivery is completed, cancelled, or failed.
+- Phone OTP sign-in powered by Firebase Authentication.
+- Permanently delete your partner account inside Profile > About > Delete Partner Account or online at https://affordz.com/delete-account.
+- Read our Privacy Policy at https://affordz.com/privacy-policy or contact concierge@affordz.in for support.

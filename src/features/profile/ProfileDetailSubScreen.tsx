@@ -129,7 +129,7 @@ export const ProfileDetailSubScreen = ({ navigation, route }: any) => {
       case 'rateCards':
         return 'My Rate Cards';
       case 'star':
-        return 'KudiCart Star';
+        return 'Affordz Star';
       case 'assets':
         return 'Rider Assets';
       case 'shiftHistory':
@@ -151,15 +151,15 @@ export const ProfileDetailSubScreen = ({ navigation, route }: any) => {
       case 'loan':
         return 'Partner Loans';
       case 'academy':
-        return 'KudiCart Academy';
+        return 'Affordz Academy';
       case 'language':
         return 'Change App Language';
       case 'card':
-        return 'KudiCart Card';
+        return 'Affordz Card';
       case 'documents':
         return 'Documents & Verification';
       case 'about':
-        return 'About KudiCart';
+        return 'About Affordz Driver';
       default:
         return 'Details';
     }
