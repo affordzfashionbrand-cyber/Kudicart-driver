@@ -139,8 +139,12 @@ export const HelpSupportSubview: React.FC = () => {
       subject.trim() ||
       (SUPPORT_CATEGORIES.find((c) => c.id === category)?.label || 'Partner Support Request');
 
-    if (!trimmedDesc) {
-      setFormError('Please describe your issue before submitting.');
+    if (!trimmedDesc || trimmedDesc.length < 10) {
+      setFormError('Please describe your issue in at least 10 characters before submitting.');
+      return;
+    }
+    if (trimmedDesc.length > 2000 || trimmedTitle.length > 200) {
+      setFormError('Subject or description exceeds maximum allowed length.');
       return;
     }
 

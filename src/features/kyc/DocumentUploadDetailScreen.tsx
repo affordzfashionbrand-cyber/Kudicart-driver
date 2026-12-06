@@ -110,22 +110,23 @@ export const DocumentUploadDetailScreen = ({ route, navigation }: any) => {
 
   const validateFile = (file: DocumentFile): string | null => {
     // 1. File size check (Max 5MB)
-    const sizeMatch = file.size.match(/([0-9.]+)\s*MB/i);
-    if (sizeMatch) {
-      const sizeMb = parseFloat(sizeMatch[1]);
-      if (sizeMb > 5.0) {
-        return 'File size exceeds 5MB limit. Please choose a smaller file.';
-      }
+    const mbMatch = file.size.match(/([0-9.]+)\s*MB/i);
+    if (mbMatch && parseFloat(mbMatch[1]) > 5.0) {
+      return 'File size exceeds 5MB limit. Please choose a smaller file.';
+    }
+    const kbMatch = file.size.match(/([0-9.]+)\s*KB/i);
+    if (kbMatch && parseFloat(kbMatch[1]) > 5120) {
+      return 'File size exceeds 5MB limit. Please choose a smaller file.';
     }
 
-    // 2. File type check (JPG, PNG, PDF)
+    // 2. File type check (JPG, PNG, WEBP, PDF)
     const validExtensions = /\.(jpg|jpeg|png|webp|pdf)$/i;
     const validMimes = /(image\/(jpeg|png|webp)|application\/pdf)/i;
     const isNameValid = validExtensions.test(file.name);
     const isTypeValid = !file.type || validMimes.test(file.type);
 
-    if (!isNameValid && !isTypeValid) {
-      return 'Unsupported format. Please upload JPG, PNG, or PDF.';
+    if (!isNameValid || !isTypeValid) {
+      return 'Unsupported format. Please upload JPG, PNG, WebP, or PDF.';
     }
 
     return null;

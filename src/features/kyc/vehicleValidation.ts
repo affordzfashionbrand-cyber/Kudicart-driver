@@ -76,12 +76,12 @@ export const validateRegistrationNumber = (val: string): boolean => {
   const clean = trimmed.replace(/[\s\-]/g, '');
 
   // BH series: 2 digits + BH + 4 digits + 1-2 letters (e.g. 22 BH 1234 AA)
-  const bhPattern = /^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$/;
+  const bhPattern = /^[0-9]{2}BH(?!0000)[0-9]{4}[A-Z]{1,2}$/;
   if (bhPattern.test(clean)) return true;
 
-  // Standard Indian state registration
-  const standardPattern = /^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{1,4}$/;
-  if (standardPattern.test(clean) && clean.length >= 6) return true;
+  // Standard Indian state registration (RTO != 00, number != 0000)
+  const standardPattern = /^[A-Z]{2}(?!00)[0-9]{1,2}[A-Z]{0,3}[0-9]{1,4}$/;
+  if (standardPattern.test(clean) && clean.length >= 6 && !/0{4}$/.test(clean)) return true;
 
   return false;
 };
@@ -95,16 +95,20 @@ export const getVehicleFieldError = (field: string, value: string): string => {
       }
       return '';
     case 'vehicleType':
-      if (!value) return 'Please select a vehicle type';
+      if (!value || !VEHICLE_TYPES.includes(value)) return 'Please select a vehicle type';
       return '';
-    case 'make':
-      if (!value.trim()) return 'Vehicle make is required';
-      if (value.trim().length < 2) return 'Make is too short';
+    case 'make': {
+      const trimmed = value.trim();
+      if (!trimmed) return 'Vehicle make is required';
+      if (trimmed.length < 2 || trimmed.length > 50 || !/[A-Za-z]/.test(trimmed)) return 'Enter a valid vehicle make';
       return '';
-    case 'model':
-      if (!value.trim()) return 'Vehicle model is required';
-      if (value.trim().length < 2) return 'Model is too short';
+    }
+    case 'model': {
+      const trimmed = value.trim();
+      if (!trimmed) return 'Vehicle model is required';
+      if (trimmed.length < 2 || trimmed.length > 50 || !/[A-Za-z0-9]/.test(trimmed)) return 'Enter a valid vehicle model';
       return '';
+    }
     default:
       return '';
   }

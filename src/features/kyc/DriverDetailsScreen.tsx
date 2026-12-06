@@ -102,11 +102,11 @@ export const DriverDetailsScreen = ({ navigation }: any) => {
     setSubmitError(null);
     try {
       const res = await updateProfileAsync({
-        fullName,
-        aadhaarNumber,
-        panNumber,
-        dob,
-        licenseNumber,
+        fullName: fullName.trim(),
+        aadhaarNumber: aadhaarNumber.trim(),
+        panNumber: panNumber.trim().toUpperCase(),
+        dob: dob.trim(),
+        licenseNumber: licenseNumber.trim().toUpperCase(),
         workPreference: workPreference as any,
       });
 

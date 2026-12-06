@@ -35,6 +35,15 @@ export const SelfieScreen = ({ navigation }: any) => {
 
   // Handle photo captured from live CameraModal
   const handleCaptureSelfie = async (file: DocumentFile) => {
+    const mbMatch = file.size?.match(/([0-9.]+)\s*MB/i);
+    if (mbMatch && parseFloat(mbMatch[1]) > 5.0) {
+      setScreenError('Selfie image exceeds 5MB limit. Please choose a smaller file.');
+      return;
+    }
+    if (file.type && !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      setScreenError('Unsupported format. Please upload a JPG, PNG, or WebP photo.');
+      return;
+    }
     try {
       setIsUploading(true);
       setScreenError(null);
@@ -88,6 +97,10 @@ export const SelfieScreen = ({ navigation }: any) => {
   };
 
   const handleContinue = async () => {
+    if (!hasSelfie) {
+      setScreenError('Please capture or upload a selfie before continuing.');
+      return;
+    }
     try {
       setIsSubmitting(true);
       setScreenError(null);

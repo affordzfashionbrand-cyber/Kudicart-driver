@@ -97,10 +97,10 @@ export const VehicleDetailsScreen = ({ navigation }: any) => {
     setSubmitError(null);
     try {
       const res = await updateVehicleAsync({
-        registrationNumber,
+        registrationNumber: registrationNumber.trim().toUpperCase(),
         vehicleType: vehicleType as any,
-        make,
-        model,
+        make: make.trim(),
+        model: model.trim(),
       });
       if (res.success) {
         navigation.navigate('DocumentUploads');

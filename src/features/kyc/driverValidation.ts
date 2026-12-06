@@ -42,19 +42,25 @@ export const formatPAN = (val: string, prevVal: string) => {
 
 export const getDriverFieldError = (field: string, value: string): string => {
   switch (field) {
-    case 'fullName':
-      if (!value.trim()) return 'Full name is required';
-      if (!/^[A-Za-z\s\-']+$/.test(value.trim()) || value.trim().length < 2) return 'Enter a valid full name';
+    case 'fullName': {
+      const trimmed = value.trim();
+      if (!trimmed) return 'Full name is required';
+      if (trimmed.length < 2 || trimmed.length > 60 || !/^[A-Za-z\s\-']+$/.test(trimmed) || !/[A-Za-z].*[A-Za-z]/.test(trimmed)) {
+        return 'Enter a valid full name';
+      }
       return '';
+    }
     case 'aadhaarNumber': {
       const normalizedAadhaar = value.replace(/\s/g, '');
       if (!normalizedAadhaar) return 'Aadhaar number is required';
-      if (!/^\d{12}$/.test(normalizedAadhaar)) return 'Enter a valid 12-digit Aadhaar number';
+      if (!/^\d{12}$/.test(normalizedAadhaar) || /^(\d)\1{11}$/.test(normalizedAadhaar)) {
+        return 'Enter a valid 12-digit Aadhaar number';
+      }
       return '';
     }
     case 'licenseNumber':
       if (!value.trim()) return 'Licence number is required';
-      if (!/^[A-Z]{2}[-\s][0-9]{13}$/.test(value.trim())) return 'Enter a valid licence number';
+      if (!/^[A-Z]{2}[-\s][0-9]{13}$/.test(value.toUpperCase().trim())) return 'Enter a valid licence number';
       return '';
     case 'dob': {
       if (!value.trim()) return 'Date of birth is required';

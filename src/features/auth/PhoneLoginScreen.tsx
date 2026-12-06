@@ -38,7 +38,7 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
   const isStartsWithValid = phone.length === 0 || /^[6-9]/.test(phone);
   const isTenDigits = phone.length === 10;
   const isAllSameDigits = /^([0-9])\1{9}$/.test(phone);
-  const isDummySeq = phone === '1234567890' || phone === '0123456789';
+  const isDummySeq = phone === '1234567890' || phone === '0123456789' || phone === '9876543210';
 
   const isValidPhone =
     isTenDigits &&
@@ -47,9 +47,8 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
     !isDummySeq;
 
   const showError = Boolean(
-    phone.length > 0 &&
-      !isValidPhone &&
-      (isTouched || !isStartsWithValid || isTenDigits),
+    !isValidPhone &&
+      (isTouched || (phone.length > 0 && (!isStartsWithValid || isTenDigits))),
   );
 
   const handlePhoneChange = (text: string) => {
