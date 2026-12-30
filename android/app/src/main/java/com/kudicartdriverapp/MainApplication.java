@@ -67,7 +67,7 @@ public class MainApplication extends Application implements ReactApplication {
         // 1. Critical Driver Urgent Alerts & Assignments
         android.app.NotificationChannel alertsChannel = new android.app.NotificationChannel(
           "affordz_critical_alerts",
-          "KudiCart Driver Urgent Alerts",
+          "Affordz Driver Urgent Alerts",
           android.app.NotificationManager.IMPORTANCE_HIGH
         );
         alertsChannel.setDescription("Urgent delivery assignments and order status updates");
@@ -79,7 +79,7 @@ public class MainApplication extends Application implements ReactApplication {
         // 2. Driver Order & Shift Notifications
         android.app.NotificationChannel driverChannel = new android.app.NotificationChannel(
           "kudicart_driver_alerts",
-          "KudiCart Driver Assignments",
+          "Affordz Driver Assignments",
           android.app.NotificationManager.IMPORTANCE_HIGH
         );
         driverChannel.setDescription("New order offers and delivery status notifications");

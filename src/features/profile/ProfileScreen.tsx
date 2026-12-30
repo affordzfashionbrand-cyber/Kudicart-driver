@@ -20,7 +20,7 @@ import { styles } from './profile.styles';
 
 /**
  * Custom Menu Icon Renderer
- * Produces crisp, authentic icons matching the Zepto content with KudiCart styling
+ * Produces crisp, authentic icons matching the app content with Affordz styling
  */
 const MenuIcon = ({ id, color }: { id: string; color: string }) => {
   switch (id) {
@@ -272,7 +272,7 @@ export const ProfileScreen = ({ navigation }: any) => {
           >
             <Text style={styles.logoutModalTitle}>Log Out</Text>
             <Text style={styles.logoutModalMessage}>
-              Are you sure you want to log out of KudiCart Driver?
+              Are you sure you want to log out of Affordz Driver?
             </Text>
             <View style={styles.logoutModalActions}>
               <TouchableOpacity

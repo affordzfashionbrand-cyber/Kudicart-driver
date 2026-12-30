@@ -81,7 +81,7 @@ export const HistoricalOrderDetailScreen = ({ route, navigation }: any) => {
   const storeName =
     order.pickupLocation ||
     assignedStore?.name ||
-    'KudiCart Darkstore Hub';
+    'Affordz Darkstore Hub';
   const storeAddress =
     order.pickupAddress ||
     assignedStore?.address ||

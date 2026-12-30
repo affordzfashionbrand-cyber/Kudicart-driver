@@ -49,7 +49,7 @@ export const VerificationApprovedScreen = ({ navigation }: any) => {
           
           {/* Concise single supporting message */}
           <Text style={styles.message}>
-            Your documents have been verified. You're ready to start delivering with KudiCart.
+            Your documents have been verified. You're ready to start delivering with Affordz.
           </Text>
         </View>
 

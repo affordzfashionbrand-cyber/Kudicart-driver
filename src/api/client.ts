@@ -1,5 +1,5 @@
 /**
- * KudiCart Delivery Partner — Centralized HTTP Client
+ * Affordz Delivery Partner — Centralized HTTP Client
  */
 
 declare const process: { env?: Record<string, string | undefined> } | undefined;

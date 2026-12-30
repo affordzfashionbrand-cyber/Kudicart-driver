@@ -1,5 +1,5 @@
 /**
- * KudiCart Driver App - Map Provider Configuration
+ * Affordz Driver App - Map Provider Configuration
  *
  * Standard map provider configuration adhering to:
  * - AGENTS.md § 4: Google Maps Platform (D-021)

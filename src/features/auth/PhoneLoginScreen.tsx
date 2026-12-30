@@ -127,6 +127,9 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
         <ScrollView contentContainerStyle={styles.scrollContainer} bounces={false}>
           <View style={styles.header}>
             <Image source={logo} style={styles.logo} resizeMode="contain" />
+            <Text style={styles.brandTitle}>
+              AFFORDZ<Text style={styles.brandDot}>.</Text>
+            </Text>
             <Text style={styles.portalSubtitle}>Delivery Partner Portal</Text>
           </View>
 
@@ -275,8 +278,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: 180,
-    height: 60,
+    width: 68,
+    height: 68,
+  },
+  brandTitle: {
+    ...typography.h1,
+    color: colors.text,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+    marginTop: spacing.s,
+  },
+  brandDot: {
+    color: colors.primary,
   },
   portalSubtitle: {
     ...typography.h4,

@@ -1,5 +1,5 @@
 /**
- * KudiCart Driver App - Routing & Navigation Guidance Service
+ * Affordz Driver App - Routing & Navigation Guidance Service
  *
  * Fetches authoritative road-following route geometry and turn-by-turn maneuver steps
  * via Google Maps Routes API from backend. Never renders straight-line fallbacks.

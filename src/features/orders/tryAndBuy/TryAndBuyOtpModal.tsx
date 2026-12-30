@@ -64,7 +64,7 @@ export const TryAndBuyOtpModal: React.FC<TryAndBuyOtpModalProps> = ({
 
         <Text style={styles.otpTitle}>Enter customer OTP</Text>
         <Text style={styles.otpSubtitle}>
-          Ask {customerName} for the 4-digit handover code shown on their KudiCart app.
+          Ask {customerName} for the 4-digit handover code shown on their Affordz app.
         </Text>
 
         {/* OTP 4-Box Input */}
@@ -117,7 +117,7 @@ export const TryAndBuyOtpModal: React.FC<TryAndBuyOtpModalProps> = ({
 
         {/* Resend Helper */}
         <View style={styles.resendOtpRow}>
-          <Text style={styles.resendOtpLabel}>Ask customer to check the active handover code on their KudiCart app.</Text>
+          <Text style={styles.resendOtpLabel}>Ask customer to check the active handover code on their Affordz app.</Text>
         </View>
       </View>
     </View>

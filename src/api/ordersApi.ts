@@ -38,7 +38,7 @@ export function mapBackendDriverOrder(raw: any): Order {
     orderNumber: raw.orderNumber || raw.id,
     version: raw.version,
     fulfillmentType: raw.fulfillmentType,
-    pickupLocation: raw.pickupLocation || raw.pickupStore?.name || 'KudiCart Hub',
+    pickupLocation: raw.pickupLocation || raw.pickupStore?.name || 'Affordz Hub',
     pickupAddress: raw.pickupAddress || raw.pickupStore?.address || '',
     customerName: raw.customerName || raw.customer?.name || 'Customer',
     customerPhone: raw.customerPhone || raw.customer?.phone || '',

@@ -5,7 +5,7 @@ export const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 12,
-    backgroundColor: '#F3F1EC', // KudiCart warm neutral canvas
+    backgroundColor: '#F3F1EC', // Affordz warm neutral canvas
   },
 
   /* 1. Profile Header Card */

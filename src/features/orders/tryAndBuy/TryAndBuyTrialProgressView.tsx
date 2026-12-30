@@ -183,7 +183,7 @@ export const TryAndBuyTrialProgressView: React.FC<TryAndBuyTrialProgressViewProp
             <Text style={styles.simulationTitle}>Awaiting Customer Selection</Text>
           </View>
           <Text style={styles.simulationSub}>
-            Customer submits Keep / Return item choices directly in their KudiCart app. This screen updates automatically once confirmed.
+            Customer submits Keep / Return item choices directly in their Affordz app. This screen updates automatically once confirmed.
           </Text>
 
           {onRefreshSelection && (

@@ -303,7 +303,7 @@ export const IncentiveDetailsScreen = ({ navigation, route }: any) => {
               <View style={[styles.metaRow, styles.metaRowLast]}>
                 <Text style={styles.metaLabel}>Eligibility</Text>
                 <Text style={styles.metaValue}>
-                  {activeTier.eligibility || 'Approved KudiCart delivery partners with active KYC.'}
+                  {activeTier.eligibility || 'Approved Affordz delivery partners with active KYC.'}
                 </Text>
               </View>
             </View>

@@ -1,7 +1,7 @@
 import { getDriverFieldError } from '../features/kyc/driverValidation';
 import { getVehicleFieldError, validateRegistrationNumber, VEHICLE_TYPES } from '../features/kyc/vehicleValidation';
 
-describe('KudiCart Driver — Form Validation & Phone Number Authority Tests', () => {
+describe('Affordz Driver — Form Validation & Phone Number Authority Tests', () => {
   describe('1. Phone Number Reference Validation Rules', () => {
     const CANONICAL_ERROR = 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.';
 

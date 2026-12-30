@@ -262,7 +262,7 @@ export const SelfieScreen = ({ navigation }: any) => {
               
               <View style={styles.noticeBox}>
                 <Text style={styles.noticeText}>
-                  This photo will be used as your KudiCart profile picture after verification.
+                  This photo will be used as your Affordz profile picture after verification.
                 </Text>
               </View>
             </View>
