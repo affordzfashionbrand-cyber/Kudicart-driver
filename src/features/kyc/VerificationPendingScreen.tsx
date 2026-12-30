@@ -54,7 +54,7 @@ const RadarPulse = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const VerificationPendingScreen = ({ navigation }: any) => {
+export const VerificationPendingScreen = ({ navigation: _navigation }: any) => {
   const { logout, syncStatusAsync } = useAuthStore();
   const { profile, vehicle, fetchProfileAsync } = useDriverStore();
 

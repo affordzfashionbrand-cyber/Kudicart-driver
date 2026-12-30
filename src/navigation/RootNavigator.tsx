@@ -58,7 +58,6 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-import { getAuthToken } from '../api';
 import { driverSocket } from '../services/driverSocket';
 import { notificationService } from '../services/notificationService';
 import { useOrderStore } from '../store/useOrderStore';
@@ -68,11 +67,7 @@ import { toast } from '../store/useToastStore';
 export const navigationRef = createNavigationContainerRef<any>();
 
 export const RootNavigator = () => {
-  const { isAuthenticated, kycStatus, syncStatusAsync, hasSeenKycApproved } = useAuthStore();
-  const areAllPermissionsGranted = usePermissionStore((s) => s.areAllPermissionsGranted);
-  const permissionDecisions = usePermissionStore((s) => s.permissionDecisions);
-  const permissions = usePermissionStore((s) => s.permissions);
-  const allPermissionsGranted = areAllPermissionsGranted();
+  const { isAuthenticated, kycStatus, hasSeenKycApproved } = useAuthStore();
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

@@ -41,26 +41,29 @@ export const DashboardOperationalStatus: React.FC<DashboardOperationalStatusProp
   navigation,
   offlineNotice,
 }) => {
+  const pickupCoords = activeOrder?.pickupCoordinates;
+  const deliveryCoords = activeOrder?.deliveryCoordinates;
+
   const previewOrigin = useMemo(
     () =>
-      activeOrder?.pickupCoordinates
+      pickupCoords
         ? {
-            lat: activeOrder.pickupCoordinates.latitude,
-            lng: activeOrder.pickupCoordinates.longitude,
+            lat: pickupCoords.latitude,
+            lng: pickupCoords.longitude,
           }
         : null,
-    [activeOrder?.pickupCoordinates?.latitude, activeOrder?.pickupCoordinates?.longitude],
+    [pickupCoords],
   );
 
   const previewDestination = useMemo(
     () =>
-      activeOrder?.deliveryCoordinates
+      deliveryCoords
         ? {
-            lat: activeOrder.deliveryCoordinates.latitude,
-            lng: activeOrder.deliveryCoordinates.longitude,
+            lat: deliveryCoords.latitude,
+            lng: deliveryCoords.longitude,
           }
         : null,
-    [activeOrder?.deliveryCoordinates?.latitude, activeOrder?.deliveryCoordinates?.longitude],
+    [deliveryCoords],
   );
 
   if (!isOnline) {

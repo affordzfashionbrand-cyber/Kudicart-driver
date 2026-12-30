@@ -3,6 +3,7 @@
  */
 
 declare const process: { env?: Record<string, string | undefined> } | undefined;
+declare const __DEV__: boolean | undefined;
 
 export interface ApiResponse<T = any> {
   success?: boolean;
@@ -24,8 +25,20 @@ export const getApiBaseUrl = (): string => {
     }
   } catch {}
   try {
-    if (typeof process !== 'undefined' && process.env && process.env.VITE_API_BASE_URL) {
-      return normalizeBaseUrl(process.env.VITE_API_BASE_URL);
+    if (typeof process !== 'undefined' && process.env) {
+      const envUrl =
+        process.env.VITE_API_BASE_URL ||
+        process.env.API_BASE_URL ||
+        process.env.EXPO_PUBLIC_API_URL;
+      if (envUrl) {
+        return normalizeBaseUrl(envUrl);
+      }
+    }
+  } catch {}
+  try {
+    const runtimeUrl = (globalThis as { __KUDICART_API_BASE_URL__?: string }).__KUDICART_API_BASE_URL__;
+    if (runtimeUrl) {
+      return normalizeBaseUrl(runtimeUrl);
     }
   } catch {}
 
@@ -37,7 +50,14 @@ export const getApiBaseUrl = (): string => {
   }
 
   // 3. Native Android environment
-  // In development with USB reverse proxy (adb reverse tcp:3001 tcp:3001), 127.0.0.1:3001 forwards directly to backend.
+  // Only allow localhost adb-reverse fallback in development; fail loudly in production builds.
+  const isDev = typeof __DEV__ !== 'undefined' ? __DEV__ : true;
+  if (!isDev) {
+    const msg =
+      '[API Client] Production API base URL is not configured for native build. Set VITE_API_BASE_URL or API_BASE_URL.';
+    console.error(msg);
+    throw new Error(msg);
+  }
   return 'http://127.0.0.1:3001';
 };
 

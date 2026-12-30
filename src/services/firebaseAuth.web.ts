@@ -104,22 +104,13 @@ function getEnvVar(key: string, fallback: string): string {
   return fallback;
 }
 
-const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyDNrOgdNcWwL4RxN9f-3Ktp7e73rSlOifc',
-  authDomain: 'kudikart-3ec2e.firebaseapp.com',
-  projectId: 'kudikart-3ec2e',
-  storageBucket: 'kudikart-3ec2e.firebasestorage.app',
-  messagingSenderId: '174851114581',
-  appId: '1:174851114581:web:142cf1f26ea50affe836dc',
-};
-
 const firebaseConfig = {
-  apiKey: getEnvVar('VITE_FIREBASE_API_KEY', DEFAULT_FIREBASE_CONFIG.apiKey),
-  authDomain: getEnvVar('VITE_FIREBASE_AUTH_DOMAIN', DEFAULT_FIREBASE_CONFIG.authDomain),
-  projectId: getEnvVar('VITE_FIREBASE_PROJECT_ID', DEFAULT_FIREBASE_CONFIG.projectId),
-  storageBucket: getEnvVar('VITE_FIREBASE_STORAGE_BUCKET', DEFAULT_FIREBASE_CONFIG.storageBucket),
-  messagingSenderId: getEnvVar('VITE_FIREBASE_MESSAGING_SENDER_ID', DEFAULT_FIREBASE_CONFIG.messagingSenderId),
-  appId: getEnvVar('VITE_FIREBASE_APP_ID', DEFAULT_FIREBASE_CONFIG.appId),
+  apiKey: getEnvVar('VITE_FIREBASE_API_KEY', ''),
+  authDomain: getEnvVar('VITE_FIREBASE_AUTH_DOMAIN', ''),
+  projectId: getEnvVar('VITE_FIREBASE_PROJECT_ID', ''),
+  storageBucket: getEnvVar('VITE_FIREBASE_STORAGE_BUCKET', ''),
+  messagingSenderId: getEnvVar('VITE_FIREBASE_MESSAGING_SENDER_ID', ''),
+  appId: getEnvVar('VITE_FIREBASE_APP_ID', ''),
 };
 
 export const FIREBASE_TEST_NUMBERS = [
@@ -140,6 +131,9 @@ let recaptchaCounter = 0;
 
 function getFirebaseAuth(): Auth | null {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return null;
+  }
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
     return null;
   }
   try {

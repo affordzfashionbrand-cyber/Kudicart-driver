@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useImperativeHandle,
@@ -124,24 +125,30 @@ export const LiveRouteMap = forwardRef<LiveRouteMapRef, LiveRouteMapProps>(({
   const [internalRouteCoords, setInternalRouteCoords] = useState<[number, number][]>([]);
   const [internalIsRealRoute, setInternalIsRealRoute] = useState(false);
 
-  const activeRouteCoords =
-    externalRouteCoordinates !== undefined
-      ? externalIsRealRoute
-        ? externalRouteCoordinates
-        : []
-      : internalIsRealRoute
-        ? internalRouteCoords
-        : [];
+  const activeRouteCoords = useMemo(
+    () =>
+      externalRouteCoordinates !== undefined
+        ? externalIsRealRoute
+          ? externalRouteCoordinates
+          : []
+        : internalIsRealRoute
+          ? internalRouteCoords
+          : [],
+    [externalRouteCoordinates, externalIsRealRoute, internalIsRealRoute, internalRouteCoords],
+  );
 
   const activeRemainingCoords =
     Array.isArray(remainingCoordinates) && remainingCoordinates.length >= 2
       ? remainingCoordinates
       : activeRouteCoords;
 
-  const activeTravelledCoords =
-    Array.isArray(travelledCoordinates) && travelledCoordinates.length >= 2
-      ? travelledCoordinates
-      : [];
+  const activeTravelledCoords = useMemo(
+    () =>
+      Array.isArray(travelledCoordinates) && travelledCoordinates.length >= 2
+        ? travelledCoordinates
+        : [],
+    [travelledCoordinates],
+  );
 
   const runProgrammaticMove = useCallback((fn: () => void) => {
     isProgrammaticMoveRef.current = true;
@@ -370,13 +377,6 @@ export const LiveRouteMap = forwardRef<LiveRouteMapRef, LiveRouteMapProps>(({
           updateWhenIdle: true,
         }).addTo(map);
         tileLayerRef.current = tileLayer;
-
-        tileLayer.on('tileerror', () => {
-          if (!tileLayer._osmSwitched) {
-            tileLayer._osmSwitched = true;
-            tileLayer.setUrl(MAPS_CONFIG.osmTilesUrl);
-          }
-        });
 
         const travelledPoly = L.polyline([], {
           color: '#64748B',

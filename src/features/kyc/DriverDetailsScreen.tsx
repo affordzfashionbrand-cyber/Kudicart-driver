@@ -17,7 +17,7 @@ import { styles } from './driverDetails.styles';
 import { WorkPreferenceSelector } from './WorkPreferenceSelector';
 
 export const DriverDetailsScreen = ({ navigation }: any) => {
-  const { profile, updateProfile, updateProfileAsync, fetchProfileAsync } = useDriverStore();
+  const { profile, updateProfileAsync, fetchProfileAsync } = useDriverStore();
 
   const [fullName, setFullName] = useState(profile.fullName || '');
   const [aadhaarNumber, setAadhaarNumber] = useState(profile.aadhaarNumber || '');
@@ -39,12 +39,12 @@ export const DriverDetailsScreen = ({ navigation }: any) => {
   }, [fetchProfileAsync]);
 
   useEffect(() => {
-    if (profile.fullName && !fullName) setFullName(profile.fullName);
-    if (profile.aadhaarNumber && !aadhaarNumber) setAadhaarNumber(profile.aadhaarNumber);
-    if (profile.panNumber && !panNumber) setPanNumber(profile.panNumber);
-    if (profile.dob && !dob) setDob(profile.dob);
-    if (profile.licenseNumber && !licenseNumber) setLicenseNumber(profile.licenseNumber);
-    if (profile.workPreference && !workPreference) setWorkPreference(profile.workPreference);
+    if (profile.fullName) setFullName((prev) => prev || profile.fullName);
+    if (profile.aadhaarNumber) setAadhaarNumber((prev) => prev || profile.aadhaarNumber);
+    if (profile.panNumber) setPanNumber((prev) => prev || profile.panNumber);
+    if (profile.dob) setDob((prev) => prev || profile.dob);
+    if (profile.licenseNumber) setLicenseNumber((prev) => prev || profile.licenseNumber);
+    if (profile.workPreference) setWorkPreference((prev) => prev || profile.workPreference);
   }, [profile]);
 
   const shouldShowError = (field: string) => {

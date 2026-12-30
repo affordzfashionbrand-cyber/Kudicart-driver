@@ -24,7 +24,7 @@ import {
 import { styles } from './vehicleDetails.styles';
 
 export const VehicleDetailsScreen = ({ navigation }: any) => {
-  const { vehicle, updateVehicle, updateVehicleAsync, fetchProfileAsync } = useDriverStore();
+  const { vehicle, updateVehicleAsync, fetchProfileAsync } = useDriverStore();
 
   const [registrationNumber, setRegistrationNumber] = useState(vehicle.registrationNumber || '');
   const [vehicleType, setVehicleType] = useState(
@@ -47,12 +47,13 @@ export const VehicleDetailsScreen = ({ navigation }: any) => {
   }, [fetchProfileAsync]);
 
   useEffect(() => {
-    if (vehicle.registrationNumber && !registrationNumber) setRegistrationNumber(vehicle.registrationNumber);
-    if (vehicle.vehicleType && !vehicleType) {
-      setVehicleType(vehicle.vehicleType === 'EV Scooty' ? 'EV Scooter' : vehicle.vehicleType);
+    if (vehicle.registrationNumber) setRegistrationNumber((prev) => prev || vehicle.registrationNumber);
+    if (vehicle.vehicleType) {
+      const normalized = vehicle.vehicleType === 'EV Scooty' ? 'EV Scooter' : vehicle.vehicleType;
+      setVehicleType((prev) => prev || normalized);
     }
-    if (vehicle.make && !make) setMake(vehicle.make);
-    if (vehicle.model && !model) setModel(vehicle.model);
+    if (vehicle.make) setMake((prev) => prev || vehicle.make);
+    if (vehicle.model) setModel((prev) => prev || vehicle.model);
   }, [vehicle]);
 
   const shouldShowError = (field: string) => {

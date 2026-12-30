@@ -16,7 +16,7 @@ import { styles } from './documentUploadDetail.styles';
 
 export const DocumentUploadDetailScreen = ({ route, navigation }: any) => {
   const { docType, title } = route.params as { docType: keyof Omit<DocumentsProfile, 'selfie'>; title: string };
-  const { documents, kyc, updateDocument, fetchProfileAsync } = useDriverStore();
+  const { documents, kyc, fetchProfileAsync } = useDriverStore();
   const { kycStatus, rejectionReason: authRejectionReason } = useAuthStore();
   const isReviewMode = kycStatus === 'REJECTED';
 
@@ -98,7 +98,7 @@ export const DocumentUploadDetailScreen = ({ route, navigation }: any) => {
     if (docState?.back && (!backFile || backFile.uri !== docState.back.uri)) {
       setBackFile(docState.back);
     }
-  }, [docState]);
+  }, [docState, frontFile, backFile]);
 
   const [uploadingSide, setUploadingSide] = useState<'front' | 'back' | null>(null);
   const [uploadProgress, setUploadProgress] = useState<{ front: number; back: number }>({ front: 0, back: 0 });

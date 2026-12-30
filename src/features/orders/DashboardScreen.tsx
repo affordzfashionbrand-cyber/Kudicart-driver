@@ -28,7 +28,6 @@ export const DashboardScreen = ({ navigation }: any) => {
   const {
     profile,
     isOnline = false,
-    assignedHub,
     workSummary,
     fetchProfileAsync,
     fetchDashboardAsync,
