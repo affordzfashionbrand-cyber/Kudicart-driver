@@ -16,10 +16,18 @@ import {
 import { styles } from './driverDetails.styles';
 import { WorkPreferenceSelector } from './WorkPreferenceSelector';
 
+const isPlaceholderName = (name?: string | null): boolean => {
+  const trimmed = (name || '').trim();
+  if (!trimmed) return true;
+  return trimmed.toLowerCase() === 'affordz rider' || /^Rider \d{4}$/i.test(trimmed);
+};
+
 export const DriverDetailsScreen = ({ navigation }: any) => {
   const { profile, updateProfileAsync, fetchProfileAsync } = useDriverStore();
 
-  const [fullName, setFullName] = useState(profile.fullName || '');
+  const [fullName, setFullName] = useState(
+    isPlaceholderName(profile.fullName) ? '' : profile.fullName,
+  );
   const [aadhaarNumber, setAadhaarNumber] = useState(profile.aadhaarNumber || '');
   const [panNumber, setPanNumber] = useState(profile.panNumber || '');
   const [dob, setDob] = useState(profile.dob || '');
@@ -39,7 +47,9 @@ export const DriverDetailsScreen = ({ navigation }: any) => {
   }, [fetchProfileAsync]);
 
   useEffect(() => {
-    if (profile.fullName) setFullName((prev) => prev || profile.fullName);
+    if (profile.fullName && !isPlaceholderName(profile.fullName)) {
+      setFullName((prev) => prev || profile.fullName);
+    }
     if (profile.aadhaarNumber) setAadhaarNumber((prev) => prev || profile.aadhaarNumber);
     if (profile.panNumber) setPanNumber((prev) => prev || profile.panNumber);
     if (profile.dob) setDob((prev) => prev || profile.dob);
@@ -142,7 +152,7 @@ export const DriverDetailsScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.content}>
-            <Text style={styles.stepText}>Partner KYC · Step 1 of 3</Text>
+            <Text style={styles.stepText}>Partner KYC · Step 1 of 4</Text>
 
             <Text style={styles.title}>Driver Details</Text>
             <Text style={styles.subtitle}>
@@ -161,7 +171,7 @@ export const DriverDetailsScreen = ({ navigation }: any) => {
             >
               <TextInput
                 style={styles.input}
-                placeholder="e.g. Babajide Samuel Adeleke"
+                placeholder="e.g. Rahul Sharma"
                 placeholderTextColor={colors.textMuted}
                 value={fullName}
                 autoCorrect={false}

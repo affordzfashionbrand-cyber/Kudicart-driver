@@ -158,7 +158,7 @@ export const SelfieScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.content}>
-            <Text style={styles.stepText}>PARTNER KYC • STEP 4 OF 4</Text>
+            <Text style={styles.stepText}>Partner KYC · Step 4 of 4</Text>
 
             <Text style={styles.title}>Take A Selfie</Text>
             <Text style={styles.subtitle}>

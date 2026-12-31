@@ -164,72 +164,50 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
 
             {showError && (
               <Text style={styles.validationError}>
-                Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.
+                {isTenDigits && (isAllSameDigits || isDummySeq)
+                  ? 'Please enter a valid active mobile number.'
+                  : 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.'}
               </Text>
             )}
 
-            <TouchableOpacity
-              style={styles.checkboxContainer}
-              onPress={() => {
-                setIsTermsAccepted(!isTermsAccepted);
-                if (termsError) setTermsError(null);
-              }}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <View style={[styles.checkbox, isTermsAccepted && styles.checkboxChecked]}>
+            <View style={styles.checkboxContainer}>
+              <TouchableOpacity
+                style={[styles.checkbox, isTermsAccepted && styles.checkboxChecked]}
+                onPress={() => {
+                  setIsTermsAccepted(!isTermsAccepted);
+                  if (termsError) setTermsError(null);
+                }}
+                activeOpacity={0.7}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isTermsAccepted }}
+                accessibilityLabel="I have read and agree to Terms and Conditions and Privacy Policy"
+              >
                 {isTermsAccepted && <Text style={styles.checkmark}>✓</Text>}
-              </View>
+              </TouchableOpacity>
               <Text style={styles.checkboxText}>
                 I have read and agree to{' '}
                 <Text
                   style={styles.linkText}
-                  onPress={(e) => {
-                    // @ts-ignore
-                    if (e && e.stopPropagation) e.stopPropagation();
-                    navigation.navigate('TermsAndConditions');
-                  }}
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate('TermsAndConditions')}
                 >
                   Terms and Conditions
                 </Text>
                 {' '}and{' '}
                 <Text
                   style={styles.linkText}
-                  onPress={(e) => {
-                    // @ts-ignore
-                    if (e && e.stopPropagation) e.stopPropagation();
-                    navigation.navigate('PrivacyPolicy');
-                  }}
+                  accessibilityRole="link"
+                  onPress={() => navigation.navigate('PrivacyPolicy')}
                 >
                   Privacy Policy
                 </Text>
                 .
               </Text>
-            </TouchableOpacity>
+            </View>
             {Boolean(termsError) && (
               <Text style={styles.validationError}>{termsError}</Text>
             )}
-            <View style={styles.publicLinksRow}>
-              <TouchableOpacity
-                onPress={() => {
-                  Linking.openURL('https://affordz.com/privacy-policy').catch(() => {});
-                }}
-                accessibilityRole="link"
-                accessibilityLabel="Open Online Privacy Policy"
-              >
-                <Text style={styles.publicLinkText}>Online Privacy Policy</Text>
-              </TouchableOpacity>
-              <Text style={styles.publicLinkSeparator}>•</Text>
-              <TouchableOpacity
-                onPress={() => {
-                  Linking.openURL('https://affordz.com/delete-account').catch(() => {});
-                }}
-                accessibilityRole="link"
-                accessibilityLabel="Account Deletion Policy"
-              >
-                <Text style={styles.publicLinkText}>Delete Account</Text>
-              </TouchableOpacity>
-            </View>
             {Boolean(submitError) && (
               <View
                 style={{
@@ -253,7 +231,7 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
             <PrimaryButton
               title="Get OTP →"
               onPress={handleGetOtp}
-              disabled={!isValidPhone || !isTermsAccepted || isLoading}
+              disabled={!isValidPhone || isLoading}
               loading={isLoading}
               style={styles.getOtpButton}
               textStyle={styles.getOtpButtonText}

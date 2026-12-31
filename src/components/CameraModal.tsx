@@ -11,7 +11,7 @@ import {
 import { KudiIcon } from './KudiIcon';
 import { colors } from '../theme/colors';
 import { DocumentFile } from '../store/useDriverStore';
-import { pickFile } from '../utils/filePicker';
+import { captureCameraFile, pickFile } from '../utils/filePicker';
 
 export interface CameraModalProps {
   isOpen: boolean;
@@ -74,8 +74,23 @@ export const CameraModal: React.FC<CameraModalProps> = ({
       stopStream();
 
       if (Platform.OS !== 'web') {
-        setIsInitializing(false);
-        setCameraError('Live camera viewfinder is currently supported on web browsers.');
+        try {
+          const picked = await captureCameraFile(facingMode);
+          if (isCancelled) return;
+          setIsInitializing(false);
+          if (picked?.uri) {
+            setCapturedUri(picked.uri);
+            setCapturedFile(picked);
+            return;
+          }
+          // User cancelled native camera cleanly
+          onClose();
+        } catch {
+          if (!isCancelled) {
+            setIsInitializing(false);
+            setCameraError('Unable to open device camera. Please check camera permission or choose a file.');
+          }
+        }
         return;
       }
 
@@ -202,10 +217,28 @@ export const CameraModal: React.FC<CameraModalProps> = ({
     }
   };
 
-  // Retake photo: discard current snapshot and resume stream
-  const handleRetake = () => {
+  // Retake photo: discard current snapshot and resume stream (or reopen native camera)
+  const handleRetake = async () => {
     setCapturedUri(null);
     setCapturedFile(null);
+    if (Platform.OS !== 'web') {
+      setIsInitializing(true);
+      setCameraError(null);
+      try {
+        const picked = await captureCameraFile(facingMode);
+        setIsInitializing(false);
+        if (picked?.uri) {
+          setCapturedUri(picked.uri);
+          setCapturedFile(picked);
+        } else {
+          onClose();
+        }
+      } catch {
+        setIsInitializing(false);
+        setCameraError('Unable to open device camera. Please check camera permission or choose a file.');
+      }
+      return;
+    }
     if (videoRef.current && streamRef.current) {
       videoRef.current.play().catch(() => {});
     }

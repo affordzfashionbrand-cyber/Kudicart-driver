@@ -75,10 +75,13 @@ export const usePermissionStore = create<PermissionState>((set, get) => ({
       const details = await permissionService.checkAll();
       const currentDecisions = { ...get().permissionDecisions };
 
-      // Sync verified OS revoked/denied statuses into decisions (on Android)
+      // Sync verified OS statuses into decisions (on Android)
       if (Platform.OS === 'android') {
         REQUIRED_DRIVER_PERMISSIONS.forEach((key) => {
-          if (details[key]?.status === 'denied' || details[key]?.status === 'never_ask_again') {
+          const osStatus = details[key]?.status;
+          if (osStatus === 'granted') {
+            currentDecisions[key] = 'granted';
+          } else if (osStatus === 'denied' || osStatus === 'never_ask_again') {
             currentDecisions[key] = 'denied';
           }
         });
@@ -148,18 +151,22 @@ export const usePermissionStore = create<PermissionState>((set, get) => ({
 
   isPermissionGranted: (key: PermissionKey) => {
     const { permissions, permissionDecisions } = get();
+    // On Android, always trust the live OS permission status first so granted permissions
+    // persist across app restarts and never falsely report as denied.
+    if (Platform.OS === 'android') {
+      const osStatus = permissions[key]?.status;
+      if (osStatus === 'granted') {
+        return true;
+      }
+      if (osStatus === 'denied' || osStatus === 'never_ask_again') {
+        return false;
+      }
+    }
     // 1. If explicitly marked as denied in our in-app prompt, it is denied
     if (permissionDecisions[key] === 'denied') {
       return false;
     }
-    // 2. If OS explicitly reports denied on Android, it is denied
-    if (
-      Platform.OS === 'android' &&
-      (permissions[key]?.status === 'denied' || permissions[key]?.status === 'never_ask_again')
-    ) {
-      return false;
-    }
-    // 3. Must be granted by user decision
+    // 2. Must be granted by user decision
     if (permissionDecisions[key] === 'granted') {
       return true;
     }

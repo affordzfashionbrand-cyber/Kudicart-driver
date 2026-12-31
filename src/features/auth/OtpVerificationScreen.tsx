@@ -5,6 +5,7 @@ import {
   TextInput,
   StyleSheet,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ScrollView,
   ActivityIndicator,
@@ -18,6 +19,7 @@ import { colors } from '../../theme/colors';
 import { useAuthStore } from '../../store/useAuthStore';
 import { KudiIcon } from '../../components/KudiIcon';
 import { classifyOtpError } from '../../utils/errorHandling';
+import { firebaseAuthService } from '../../services/firebaseAuth';
 
 export const OtpVerificationScreen = ({ navigation, route }: any) => {
   const { phoneNumber, devOtp } = route.params || {};
@@ -28,9 +30,18 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [resendNotice, setResendNotice] = useState<string | null>(null);
   const [resendTimer, setResendTimer] = useState(30);
+  const [autoDetectTimedOut, setAutoDetectTimedOut] = useState(false);
+  const [autoDetectKey, setAutoDetectKey] = useState(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const inputs = useRef<Array<TextInput | null>>([]);
+  const otpRef = useRef<string[]>(['', '', '', '', '', '']);
   const verifyInFlightRef = useRef(false);
   const resendInFlightRef = useRef(false);
+
+  const updateOtp = (next: string[]) => {
+    otpRef.current = next;
+    setOtpArray(next);
+  };
 
   // Formatted phone display without duplicated "+91" prefix
   const formattedPhone = useMemo(() => {
@@ -43,10 +54,66 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
     if (devOtp) {
       const digits = String(devOtp).split('').slice(0, 6);
       if (digits.length === 6) {
-        setOtpArray(digits);
+        updateOtp(digits);
       }
     }
   }, [devOtp]);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e?.endCoordinates?.height || 0);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (otpArray.join('').length > 0) {
+      return;
+    }
+    setAutoDetectTimedOut(false);
+    const timer = setTimeout(() => {
+      setAutoDetectTimedOut(true);
+    }, 30000);
+    return () => clearTimeout(timer);
+  }, [autoDetectKey]);
+
+  // Listen for Android Firebase silent SMS auto-verification so users aren't stuck waiting
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    let active = true;
+    const unsubscribe = firebaseAuthService.onIdTokenChanged(async (idToken) => {
+      if (!active || !idToken || verifyInFlightRef.current) return;
+      // Only auto-complete when a phone OTP confirmation session was initiated
+      if (!firebaseAuthService.hasPendingConfirmation()) return;
+      verifyInFlightRef.current = true;
+      setIsVerifying(true);
+      setInlineError(null);
+      try {
+        await useAuthStore.getState().loginWithFirebaseAsync(idToken);
+        firebaseAuthService.clearPendingConfirmation();
+      } catch (err: any) {
+        if (active) {
+          const parsed = classifyOtpError(err, 'verify');
+          setInlineError(parsed.message);
+        }
+      } finally {
+        verifyInFlightRef.current = false;
+        if (active) setIsVerifying(false);
+      }
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (resendTimer > 0) {
@@ -74,9 +141,9 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
     }
     // 1. If cleared
     if (value === '') {
-      const newOtp = [...otpArray];
+      const newOtp = [...otpRef.current];
       newOtp[index] = '';
-      setOtpArray(newOtp);
+      updateOtp(newOtp);
       return;
     }
 
@@ -87,22 +154,37 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
     // 3. Handle pasting of full OTP code (4 to 6 digits)
     if (clean.length >= 4) {
       const digits = clean.slice(0, 6).split('');
-      const newOtp = [...otpArray];
+      const newOtp = [...otpRef.current];
       for (let i = 0; i < 6; i++) {
         newOtp[i] = digits[i] || '';
       }
-      setOtpArray(newOtp);
+      updateOtp(newOtp);
       const nextFocus = Math.min(digits.length, 5);
       inputs.current[nextFocus]?.focus();
       return;
     }
 
-    // 4. Normal typing / single box editing:
-    // If the box already had a digit and user typed a replacement, take the newest character
+    // 4. Handle rapid multi-character typing bursts (e.g. "12" or "123")
+    if (clean.length >= 2) {
+      const newOtp = [...otpRef.current];
+      let targetIndex = index;
+      // If box already had a digit and the burst starts with it, preserve existing
+      // and write subsequent chars forward so fast typing never drops digits.
+      for (let offset = 0; offset < clean.length && index + offset < 6; offset++) {
+        newOtp[index + offset] = clean[offset];
+        targetIndex = index + offset;
+      }
+      updateOtp(newOtp);
+      const nextFocus = Math.min(targetIndex + 1, 5);
+      inputs.current[nextFocus]?.focus();
+      return;
+    }
+
+    // 5. Normal single-digit typing / replacement
     const newDigit = clean.slice(-1);
-    const newOtp = [...otpArray];
+    const newOtp = [...otpRef.current];
     newOtp[index] = newDigit;
-    setOtpArray(newOtp);
+    updateOtp(newOtp);
 
     // Auto-advance to next box if not on the 6th box
     if (index < 5) {
@@ -112,12 +194,12 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
 
   const handleKeyPress = (e: any, index: number) => {
     if (e.nativeEvent.key === 'Backspace') {
-      if (!otpArray[index] && index > 0) {
+      if (!otpRef.current[index] && index > 0) {
         // Current box was already empty: jump to previous box and clear it
-        inputs.current[index - 1]?.focus();
-        const newOtp = [...otpArray];
+        const newOtp = [...otpRef.current];
         newOtp[index - 1] = '';
-        setOtpArray(newOtp);
+        updateOtp(newOtp);
+        inputs.current[index - 1]?.focus();
       }
     }
   };
@@ -159,15 +241,17 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
     setResendNotice(null);
     try {
       const res = await useAuthStore.getState().sendPhoneOtpAsync(phoneNumber);
-      setOtpArray(['', '', '', '', '', '']);
+      updateOtp(['', '', '', '', '', '']);
       setResendTimer(30);
-      setResendNotice(res.message || 'A new OTP has been sent.');
-        if ((res as any)?.devOtp) {
-          const digits = String((res as any).devOtp).split('').slice(0, 6);
-          if (digits.length === 6) {
-            setOtpArray(digits);
-          }
+      setAutoDetectTimedOut(false);
+      setAutoDetectKey((k) => k + 1);
+      setResendNotice(`New OTP sent to ${formattedPhone}`);
+      if ((res as any)?.devOtp) {
+        const digits = String((res as any).devOtp).split('').slice(0, 6);
+        if (digits.length === 6) {
+          updateOtp(digits);
         }
+      }
         setTimeout(() => {
           inputs.current[0]?.focus();
         }, 100);
@@ -200,12 +284,20 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
 
       <KeyboardAvoidingView
         style={styles.keyboardAvoid}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContainer}
+          contentContainerStyle={[
+            styles.scrollContainer,
+            keyboardHeight > 0 && {
+              justifyContent: 'flex-start',
+              paddingBottom: Platform.OS === 'android' ? spacing.xl : spacing.l,
+            },
+          ]}
           bounces={false}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          showsVerticalScrollIndicator={false}
         >
           <View style={styles.content}>
             <Text style={styles.title}>Enter OTP</Text>
@@ -234,6 +326,9 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
                   maxLength={6}
                   textAlign="center"
                   selectTextOnFocus={true}
+                  accessibilityLabel={`OTP digit ${index + 1} of 6`}
+                  textContentType={index === 0 ? 'oneTimeCode' : 'none'}
+                  autoComplete={index === 0 ? 'sms-otp' : 'off'}
                   // @ts-ignore
                   outlineStyle="none"
                 />
@@ -283,15 +378,28 @@ export const OtpVerificationScreen = ({ navigation, route }: any) => {
 
             {fullCode.length === 0 && !inlineError && !isResending && (
               <View style={styles.autoReadContainer}>
-                <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={styles.autoReadText}>
-                  Waiting for OTP to be detected…
-                </Text>
+                {autoDetectTimedOut ? (
+                  <Text style={styles.autoReadTimeoutText}>
+                    Auto-detection timed out. Please enter the 6-digit OTP from your SMS manually.
+                  </Text>
+                ) : (
+                  <>
+                    <ActivityIndicator size="small" color={colors.primary} />
+                    <Text style={styles.autoReadText}>
+                      Waiting for OTP to be detected…
+                    </Text>
+                  </>
+                )}
               </View>
             )}
           </View>
 
-          <View style={styles.footer}>
+          <View
+            style={[
+              styles.footer,
+              keyboardHeight > 0 && styles.footerWithKeyboard,
+            ]}
+          >
             <PrimaryButton
               title="Verify OTP"
               onPress={handleVerify}
@@ -392,6 +500,12 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginLeft: spacing.s,
   },
+  autoReadTimeoutText: {
+    ...typography.bodySmall,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
   resendContainer: {
     alignItems: 'center',
     marginTop: spacing.l,
@@ -449,6 +563,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxl,
     alignItems: 'center',
     marginBottom: spacing.xl,
+  },
+  footerWithKeyboard: {
+    marginTop: spacing.l,
+    marginBottom: spacing.m,
   },
   verifyButton: {
     height: 56,

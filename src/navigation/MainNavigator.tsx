@@ -35,6 +35,7 @@ export const MainNavigator = () => {
   return (
     <View style={{ flex: 1, position: 'relative' }}>
       <Tab.Navigator
+        backBehavior="history"
         screenOptions={({ route }) => ({
         headerShown: false,
         tabBarLabelPosition: 'below-icon',

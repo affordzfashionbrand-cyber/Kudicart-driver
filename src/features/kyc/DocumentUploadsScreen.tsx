@@ -70,7 +70,7 @@ const DocumentRow = ({ title, docType, onPress, isReviewMode, isRejected, isUpda
         />
       </View>
       <View style={styles.docInfo}>
-        <Text style={styles.docTitle} numberOfLines={1}>{title}</Text>
+        <Text style={styles.docTitle} numberOfLines={2}>{title}</Text>
         <Text 
           style={[
             styles.docSubtitle, 
@@ -213,7 +213,7 @@ export const DocumentUploadsScreen = ({ navigation }: any) => {
 
           <View style={styles.content}>
             <Text style={styles.stepText}>
-              {isReviewMode ? 'VERIFICATION REVIEW · ACTION REQUIRED' : 'PARTNER KYC · STEP 3 OF 4'}
+              {isReviewMode ? 'VERIFICATION REVIEW · ACTION REQUIRED' : 'Partner KYC · Step 3 of 4'}
             </Text>
 
             <Text style={styles.title}>

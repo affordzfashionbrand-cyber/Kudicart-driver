@@ -61,6 +61,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 import { driverSocket } from '../services/driverSocket';
 import { notificationService } from '../services/notificationService';
 import { useOrderStore } from '../store/useOrderStore';
+import { useDriverStore } from '../store/useDriverStore';
 import { useNotificationStore } from '../store/useNotificationStore';
 import { toast } from '../store/useToastStore';
 
@@ -75,6 +76,10 @@ export const RootNavigator = () => {
     async function initSession() {
       try {
         await useAuthStore.getState().restoreSessionAsync();
+        const authState = useAuthStore.getState();
+        if (authState.isAuthenticated && authState.kycStatus === 'APPROVED') {
+          await useDriverStore.getState().fetchProfileAsync().catch(() => {});
+        }
         await usePermissionStore.getState().checkAll();
       } catch (err) {
         console.warn('Driver session restoration error:', err);

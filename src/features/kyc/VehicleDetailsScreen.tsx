@@ -144,7 +144,7 @@ export const VehicleDetailsScreen = ({ navigation }: any) => {
           </View>
 
           <View style={styles.content}>
-            <Text style={styles.stepText}>Partner KYC · Step 2 of 3</Text>
+            <Text style={styles.stepText}>Partner KYC · Step 2 of 4</Text>
             <Text style={styles.title}>Vehicle Details</Text>
             <Text style={styles.subtitle}>
               Provide details of the vehicle you will use for order deliveries.

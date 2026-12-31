@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, BackHandler } from 'react-native';
 import { KudiIcon } from '../../components/KudiIcon';
 import { EarningDay } from './earningsData';
 import { styles } from './earnings.styles';
@@ -36,13 +36,24 @@ export const EarningsScreen = ({ navigation }: any) => {
   const currentWeek = weekData;
   const maxWeeks = weekData?.availableWeeks?.length || 4;
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     if (selectedDay) {
       setSelectedDay(null);
     } else {
       navigation.navigate('Home');
     }
-  };
+  }, [selectedDay, navigation]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (selectedDay) {
+        setSelectedDay(null);
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [selectedDay]);
 
   const handleNextWeek = () => {
     if (currentWeekIndex > 0) {
@@ -170,21 +181,21 @@ export const EarningsScreen = ({ navigation }: any) => {
             {/* Weekly Earnings Hero Card */}
             <View style={styles.heroCard}>
               <Text style={styles.heroSub}>Weekly earnings</Text>
-              <Text style={styles.heroAmount}>{currentWeek.totalEarnings}</Text>
+              <Text style={styles.heroAmount}>₹{currentWeek.totalEarnings ?? 0}</Text>
 
               <View style={styles.statsRow}>
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{currentWeek.deliveries}</Text>
+                  <Text style={styles.statValue}>{currentWeek.deliveries ?? 0}</Text>
                   <Text style={styles.statLabel}>Deliveries</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{currentWeek.activeHours}</Text>
+                  <Text style={styles.statValue}>{currentWeek.activeHours || '0h 00m'}</Text>
                   <Text style={styles.statLabel}>Active hours</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{currentWeek.bonus}</Text>
+                  <Text style={styles.statValue}>₹{currentWeek.bonus ?? 0}</Text>
                   <Text style={styles.statLabel}>Bonus</Text>
                 </View>
               </View>
@@ -205,9 +216,9 @@ export const EarningsScreen = ({ navigation }: any) => {
                 >
                   <View style={styles.dayInfo}>
                     <Text style={styles.dayName}>{day.dayName}</Text>
-                    <Text style={styles.dayDate}>{day.date}</Text>
+                    {day.date ? <Text style={styles.dayDate}>{day.date}</Text> : null}
                   </View>
-                  <Text style={styles.dayAmount}>{day.earnings}</Text>
+                  <Text style={styles.dayAmount}>₹{day.earnings ?? 0}</Text>
                   <KudiIcon name="chevron-right" size={16} color="#8A8781" />
                 </TouchableOpacity>
               );
@@ -218,23 +229,23 @@ export const EarningsScreen = ({ navigation }: any) => {
             {/* Daily Detail View */}
             <View style={styles.heroCard}>
               <Text style={styles.heroSub}>
-                {selectedDay.dayName}, {selectedDay.date}
+                {selectedDay.date ? `${selectedDay.dayName}, ${selectedDay.date}` : selectedDay.dayName}
               </Text>
-              <Text style={styles.heroAmount}>{selectedDay.earnings}</Text>
+              <Text style={styles.heroAmount}>₹{selectedDay.earnings ?? 0}</Text>
 
               <View style={styles.statsRow}>
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{selectedDay.deliveries}</Text>
+                  <Text style={styles.statValue}>{selectedDay.deliveries ?? 0}</Text>
                   <Text style={styles.statLabel}>Deliveries</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{selectedDay.activeHours}</Text>
+                  <Text style={styles.statValue}>{selectedDay.activeHours || '0h 00m'}</Text>
                   <Text style={styles.statLabel}>Active hours</Text>
                 </View>
                 <View style={styles.statDivider} />
                 <View style={styles.statBox}>
-                  <Text style={styles.statValue}>{selectedDay.bonus}</Text>
+                  <Text style={styles.statValue}>₹{selectedDay.bonus ?? 0}</Text>
                   <Text style={styles.statLabel}>Bonus</Text>
                 </View>
               </View>
@@ -254,7 +265,7 @@ export const EarningsScreen = ({ navigation }: any) => {
                       <Text style={styles.transactionTitle}>Order {item.id}</Text>
                       <Text style={styles.transactionTime}>{item.time}</Text>
                     </View>
-                    <Text style={styles.transactionAmount}>+{item.amount}</Text>
+                    <Text style={styles.transactionAmount}>+₹{item.amount ?? 0}</Text>
                   </View>
                 );
               })

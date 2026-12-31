@@ -105,6 +105,7 @@ const getInitialKycApprovedSeen = (): boolean => {
 
 interface AuthState {
   isAuthenticated: boolean;
+  isRestoringSession: boolean;
   driverId: string | null;
   phoneNumber: string | null;
   kycStatus: KycStatus | null;
@@ -134,19 +135,18 @@ interface AuthState {
   restoreSessionAsync: () => Promise<void>;
 }
 
-// Restore genuine existing token from client storage
+// Restore genuine existing token from client storage without prematurely marking authenticated
 const getInitialSession = (): { token: string | null; isAuthenticated: boolean } => {
   const existing = getAuthToken();
-  if (existing) {
-    return { token: existing, isAuthenticated: true };
-  }
-  return { token: null, isAuthenticated: false };
+  return { token: existing || null, isAuthenticated: false };
 };
 
 const initialSession = getInitialSession();
+let restoreSessionPromise: Promise<void> | null = null;
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: initialSession.isAuthenticated,
+  isRestoringSession: false,
   driverId: null,
   phoneNumber: null,
   kycStatus: null,
@@ -341,13 +341,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   sendPhoneOtpAsync: async (phone: string) => {
     set({ isLoading: true, error: null });
+    const digits = phone.replace(/\D/g, '');
+    const formattedPhone = digits.length >= 10 ? `+91 ${digits.slice(-10)}` : phone;
     try {
       await firebaseAuthService.sendPhoneOtp(phone);
       set({ isLoading: false, authMode: 'firebase', error: null });
       return {
         success: true,
         mode: 'firebase' as const,
-        message: `OTP sent via Firebase to ${phone}`,
+        message: `OTP sent to ${formattedPhone}`,
       };
     } catch (err: any) {
       const isDevMode = typeof __DEV__ !== 'undefined' ? Boolean(__DEV__) : process.env.NODE_ENV !== 'production';
@@ -358,7 +360,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return {
             success: res.success,
             mode: 'dev-otp' as const,
-            message: res.message || `OTP sent to ${phone}`,
+            message: res.message || `OTP sent to ${formattedPhone}`,
             ...((res as any).devOtp ? { devOtp: (res as any).devOtp } : {}),
           };
         } catch (backendErr: any) {
@@ -375,7 +377,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error(prodErrMsg);
       }
 
-      const msg = err?.message || 'Unable to send OTP via Firebase.';
+      const msg = err?.message || 'Unable to send OTP. Please try again.';
       set({ isLoading: false, error: msg });
       throw new Error(msg);
     }
@@ -498,20 +500,36 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   restoreSessionAsync: async () => {
-    try {
-      const token = await loadStoredAuthToken();
-      if (token) {
-        set({
-          token,
-          isAuthenticated: true,
-          kycStatus: get().kycStatus || 'PENDING',
-        });
+    if (restoreSessionPromise) {
+      return restoreSessionPromise;
+    }
+    restoreSessionPromise = (async () => {
+      set({ isRestoringSession: true });
+      try {
+        const token = await loadStoredAuthToken();
+        if (!token) {
+          set({
+            token: null,
+            isAuthenticated: false,
+            kycStatus: null,
+          });
+          return;
+        }
+        // Store token for API Authorization header, but do NOT mark isAuthenticated: true
+        // until syncStatusAsync() validates the token with the server.
+        set({ token });
         await get().syncStatusAsync();
         if (get().isAuthenticated) {
           notificationService.registerDeviceToken().catch(() => {});
         }
+      } catch {
+        // Keep unauthenticated state on unexpected restoration failure
+      } finally {
+        set({ isRestoringSession: false });
+        restoreSessionPromise = null;
       }
-    } catch {}
+    })();
+    return restoreSessionPromise;
   },
 }));
 

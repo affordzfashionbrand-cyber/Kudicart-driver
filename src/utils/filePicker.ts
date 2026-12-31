@@ -2,20 +2,70 @@ import { Platform } from 'react-native';
 import { DocumentFile } from '../store/useDriverStore';
 
 /**
- * A lightweight cross-platform file picker utility.
- * - On Web: Creates a hidden <input type="file"> to trigger the native browser file dialog.
- * - On Native: Safely mocks the selection since no native picker dependency is installed.
+ * Cross-platform file, gallery, and camera picker utility.
+ * - On Web: Uses hidden <input type="file"> dialogs.
+ * - On Native (Android / iOS): Uses react-native-image-picker (lazy-required so web builds stay clean).
  */
 export interface MediaPickerResult extends DocumentFile {
   mediaType: 'image' | 'video';
   sizeBytes: number;
 }
 
+const getNativeImagePicker = (): any => {
+  try {
+    // Lazy require avoids bundling native module in Vite web builds
+    return require('react-native-image-picker');
+  } catch {
+    return null;
+  }
+};
+
+const assetToDocumentFile = (asset: any, fallbackName: string): DocumentFile | null => {
+  if (!asset?.uri) return null;
+  const sizeBytes = typeof asset.fileSize === 'number' ? asset.fileSize : 0;
+  return {
+    uri: asset.uri,
+    name: asset.fileName || fallbackName,
+    size: sizeBytes > 0 ? `${(sizeBytes / 1024 / 1024).toFixed(2)} MB` : '0.00 MB',
+    type: asset.type || 'image/jpeg',
+  };
+};
+
 export const pickSupportMedia = async (
   acceptKind: 'image' | 'video' | 'any' = 'any',
 ): Promise<MediaPickerResult | null> => {
   if (Platform.OS !== 'web') {
-    return Promise.resolve(null);
+    const picker = getNativeImagePicker();
+    if (!picker?.launchImageLibrary) return null;
+    try {
+      const mediaType =
+        acceptKind === 'image' ? 'photo' : acceptKind === 'video' ? 'video' : 'mixed';
+      const result = await picker.launchImageLibrary({
+        mediaType,
+        selectionLimit: 1,
+        quality: 0.85,
+      });
+      if (result?.didCancel || result?.errorCode || !result?.assets?.length) {
+        return null;
+      }
+      const asset = result.assets[0];
+      const mime = (asset.type || '').toLowerCase();
+      const isVideo =
+        mime.startsWith('video/') ||
+        /\.(mp4|mov|webm|3gp|m4v)$/i.test(asset.fileName || '');
+      const doc = assetToDocumentFile(
+        asset,
+        isVideo ? `screen-recording_${Date.now()}.mp4` : `screenshot_${Date.now()}.jpg`,
+      );
+      if (!doc) return null;
+      return {
+        ...doc,
+        mediaType: isVideo ? 'video' : 'image',
+        sizeBytes: typeof asset.fileSize === 'number' ? asset.fileSize : 0,
+      };
+    } catch {
+      return null;
+    }
   }
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -34,7 +84,8 @@ export const pickSupportMedia = async (
       }
       const uri = URL.createObjectURL(file);
       const mime = (file.type || '').toLowerCase();
-      const isVideo = mime.startsWith('video/') || /\.(mp4|mov|webm|3gp|m4v)$/i.test(file.name || '');
+      const isVideo =
+        mime.startsWith('video/') || /\.(mp4|mov|webm|3gp|m4v)$/i.test(file.name || '');
       resolve({
         uri,
         name: file.name || (isVideo ? 'screen-recording.mp4' : 'screenshot.jpg'),
@@ -75,28 +126,44 @@ export const pickFile = async (): Promise<DocumentFile | null> => {
           resolve(null);
         }
       };
-      // For some browsers, we need to append the input to the body, click it, then remove it
       input.style.display = 'none';
       document.body.appendChild(input);
       input.click();
-      
-      // Cleanup after a short delay to allow file selection to happen
+
       setTimeout(() => {
-        document.body.removeChild(input);
+        if (document.body.contains(input)) {
+          document.body.removeChild(input);
+        }
       }, 1000);
     });
-  } else {
-    // On Native without a third-party picker library, resolve null to prevent fabricated mock files
-    return Promise.resolve(null);
+  }
+
+  const picker = getNativeImagePicker();
+  if (!picker?.launchImageLibrary) return null;
+  try {
+    const result = await picker.launchImageLibrary({
+      mediaType: 'photo',
+      selectionLimit: 1,
+      quality: 0.9,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    });
+    if (result?.didCancel || result?.errorCode || !result?.assets?.length) {
+      return null;
+    }
+    return assetToDocumentFile(result.assets[0], `document_${Date.now()}.jpg`);
+  } catch {
+    return null;
   }
 };
 
 /**
- * A lightweight cross-platform camera capture utility via native device capture.
- * - On Web/Mobile Browser: Creates a hidden <input type="file" capture="..."> triggering native camera app.
+ * Cross-platform camera capture utility.
+ * - On Web/Mobile Browser: Uses hidden <input type="file" capture="...">.
+ * - On Native (Android / iOS): Uses react-native-image-picker launchCamera.
  */
 export const captureCameraFile = async (
-  facingMode: 'user' | 'environment' = 'environment'
+  facingMode: 'user' | 'environment' = 'environment',
 ): Promise<DocumentFile | null> => {
   if (Platform.OS === 'web') {
     return new Promise((resolve) => {
@@ -128,7 +195,26 @@ export const captureCameraFile = async (
         }
       }, 1000);
     });
-  } else {
-    return Promise.resolve(null);
+  }
+
+  const picker = getNativeImagePicker();
+  if (!picker?.launchCamera) return null;
+  try {
+    const result = await picker.launchCamera({
+      mediaType: 'photo',
+      cameraType: facingMode === 'user' ? 'front' : 'back',
+      quality: 0.9,
+      maxWidth: facingMode === 'user' ? 1080 : 1920,
+      maxHeight: facingMode === 'user' ? 1080 : 1920,
+      saveToPhotos: false,
+    });
+    if (result?.didCancel || result?.errorCode || !result?.assets?.length) {
+      return null;
+    }
+    const fallbackName =
+      facingMode === 'user' ? `selfie_${Date.now()}.jpg` : `document_${Date.now()}.jpg`;
+    return assetToDocumentFile(result.assets[0], fallbackName);
+  } catch {
+    return null;
   }
 };

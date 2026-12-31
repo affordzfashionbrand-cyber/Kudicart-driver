@@ -102,7 +102,7 @@ export const styles = StyleSheet.create({
     borderColor: '#E2DED7',
     borderRadius: 16,
     paddingVertical: 14,
-    paddingHorizontal: spacing.m,
+    paddingHorizontal: 12,
     minHeight: 68,
   },
   documentRowRejected: {
@@ -127,32 +127,32 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F8F6F2',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 10,
     flexShrink: 0,
   },
   docInfo: {
     flex: 1,
-    marginRight: 8,
+    marginRight: 6,
     justifyContent: 'center',
   },
   docTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600',
     color: '#1A2C5B',
     marginBottom: 2,
   },
   docSubtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: colors.textSecondary,
   },
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
     flexShrink: 0,
   },
   statusText: {
-    fontSize: 13,
+    fontSize: 12,
     letterSpacing: 0.2,
   },
   

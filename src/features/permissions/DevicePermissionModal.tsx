@@ -85,7 +85,7 @@ export const ALL_PERMISSION_STEPS: PermissionStep[] = [
 ];
 
 export const DevicePermissionModal = () => {
-  const { isAuthenticated, kycStatus } = useAuthStore();
+  const { isAuthenticated, isRestoringSession, kycStatus } = useAuthStore();
   const {
     checkAll,
     requestPermission,
@@ -113,8 +113,8 @@ export const DevicePermissionModal = () => {
     );
   }, [permissionDecisions, isPermissionGranted]);
 
-  // If driver is not authenticated or KYC is not approved, do not show modal
-  if (!isAuthenticated || kycStatus !== 'APPROVED') {
+  // If driver is not authenticated, session is restoring, or KYC is not approved, do not show modal
+  if (!isAuthenticated || isRestoringSession || kycStatus !== 'APPROVED') {
     return null;
   }
 
