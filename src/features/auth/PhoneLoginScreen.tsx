@@ -48,7 +48,8 @@ export const PhoneLoginScreen = ({ navigation }: any) => {
 
   const showError = Boolean(
     !isValidPhone &&
-      (isTouched || (phone.length > 0 && (!isStartsWithValid || isTenDigits))),
+      phone.length > 0 &&
+      (!isStartsWithValid || phone.length === 10 || (!isFocused && isTouched)),
   );
 
   const handlePhoneChange = (text: string) => {
@@ -326,8 +327,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontWeight: '500',
     letterSpacing: 0.3,
-    // @ts-ignore - RN Web outline fix
-    outlineStyle: 'none',
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : {}),
   },
   validationError: {
     ...typography.caption,
